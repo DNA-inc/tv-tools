@@ -1,21 +1,21 @@
 {
-    "name": "@salik1992/test-app-data",
-    "private": true,
-    "version": "0.0.0",
-    "exports": {
-        "./DataProvider":  "./dist/DataProvider.js",
-        "./validations":  "./dist/validations.js",
-        "./guards":  "./dist/guards.js",
-        "./types":  "./dist/types/index.js"
-    },
-    "scripts": {
-        "build": "tsc",
-        "watch": "tsc --watch",
-        "lintcheck": "eslint ./src",
-        "test": "jest",
-        "typecheck": "tsc --noEmit"
-    },
-    "author": "Vit Salomon (salik1992)",
-    "license": "MIT",
-    "description": "Abstract data layer to unify multiple data providers"
+	"name": "@salik1992/test-app-data",
+	"private": true,
+	"version": "0.0.0",
+	"exports": {
+		"./DataProvider": "./dist/DataProvider.js",
+		"./validations": "./dist/validations.js",
+		"./guards": "./dist/guards.js",
+		"./types": "./dist/types/index.js"
+	},
+	"scripts": {
+		"build": "tsc",
+		"watch": "tsc --watch",
+		"lintcheck": "eslint ./src",
+		"test": "jest",
+		"typecheck": "tsc --noEmit"
+	},
+	"author": "Vit Salomon (salik1992)",
+	"license": "MIT",
+	"description": "Abstract data layer to unify multiple data providers"
 }

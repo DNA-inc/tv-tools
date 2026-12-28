@@ -19,7 +19,7 @@
 			"moduleResolution": "node16",
 			"allowImportingTsExtensions": true,
 			"isolatedModules": true,
-			"noEmit": true,
+			"noEmit": true
 		},
 		"include": ["webpack.config.ts"]
 	}
