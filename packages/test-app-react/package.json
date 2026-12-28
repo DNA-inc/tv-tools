@@ -3,8 +3,8 @@
 	"private": true,
 	"version": "0.0.0",
 	"scripts": {
-		"dev": "webpack serve --mode development",
-		"build": "webpack --mode production",
+		"dev": "NODE_OPTIONS='--require ./pin-babel-core.cjs' webpack serve --mode development",
+		"build": "NODE_OPTIONS='--require ./pin-babel-core.cjs' webpack --mode production",
 		"lintcheck": "eslint ./src",
 		"test": "jest",
 		"typecheck": "tsc --noEmit"
@@ -19,9 +19,9 @@
 		"react-error-boundary": "^6.1.7"
 	},
 	"devDependencies": {
-		"@babel/cli": "^7.29.20",
-		"@babel/core": "^7.29.21",
-		"@babel/preset-env": "^7.29.20",
+		"@babel/cli": "^8.1.8",
+		"@babel/core": "^8.1.9",
+		"@babel/preset-env": "^8.1.5",
 		"@eslint/js": "^9.39.5",
 		"@types/node": "^26.6.12",
 		"@types/react": "^19.3.4",
