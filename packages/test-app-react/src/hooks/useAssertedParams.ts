@@ -1,4 +1,4 @@
-import { useParams } from 'react-router-dom';
+import { useParams } from '../components/SimpleRouter';
 
 export const useAssertedParams = <
 	Checks extends Record<string, (paramValue: unknown) => unknown>,

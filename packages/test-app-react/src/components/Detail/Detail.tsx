@@ -1,5 +1,4 @@
 import { useCallback, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { VerticalFocus } from '@salik1992/tv-tools-react/focus';
 import { isMovie, isPerson, isSeries } from '@salik1992/test-app-data/guards';
 import type {
@@ -20,6 +19,7 @@ import { DetailPerson } from '../DetailPerson';
 import { DetailSeries } from '../DetailSeries';
 import { Screen } from '../Screen';
 import { ScreenCentered } from '../ScreenCentered';
+import { useNavigate } from '../SimpleRouter';
 import { H2, P } from '../Typography';
 import * as css from './Detail.module.scss';
 

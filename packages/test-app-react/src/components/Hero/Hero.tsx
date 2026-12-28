@@ -1,5 +1,4 @@
 import { type ComponentProps, type FocusEvent, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Interactable } from '@salik1992/tv-tools-react/focus';
 import type {
 	Asset,
@@ -9,6 +8,7 @@ import type {
 } from '@salik1992/test-app-data/types';
 import { useDataProvider } from '../../data';
 import { Image } from '../Image';
+import { useNavigate } from '../SimpleRouter';
 import { COLUMN, H1, NBSP, P, ROW } from '../Typography';
 import * as css from './Hero.module.scss';
 

@@ -8,6 +8,7 @@
 		"types": ["node"]
 	},
 	"include": ["src", "index.d.ts"],
+	"exclude": ["src/**/*.spec.*"],
 	"ts-node": {
 		"esm": true,
 		"compilerOptions": {

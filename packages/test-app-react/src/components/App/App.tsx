@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { Route, HashRouter as Router, Routes } from 'react-router-dom';
 import { device } from '@salik1992/tv-tools/device';
 import { logger as loggerGlobal, ns } from '@salik1992/tv-tools/logger';
 import { FocusProvider } from '@salik1992/tv-tools-react/focus';
@@ -14,6 +13,7 @@ import { NotFound } from '../NotFound';
 import { Providers } from '../Providers';
 import { ScreenCentered } from '../ScreenCentered';
 import { Search } from '../Search';
+import { Route, Routes, SimpleRouter } from '../SimpleRouter';
 import { H1 } from '../Typography';
 import { VirtualKeyboardProvider } from '../VirtualKeyboardProvider';
 import './App.scss';
@@ -86,7 +86,7 @@ export const App = () => {
 						providers={[
 							ModalProvider,
 							VirtualKeyboardProvider,
-							Router,
+							SimpleRouter,
 							BackNavigation,
 							Routes,
 						]}
