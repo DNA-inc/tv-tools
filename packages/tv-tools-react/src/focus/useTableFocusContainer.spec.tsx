@@ -9,28 +9,25 @@ import {
 	RIGHT,
 	UP,
 } from '@salik1992/tv-tools/control';
-import { FocusManager } from '@salik1992/tv-tools/focus';
-import {
-	type ControlEvent,
-	TableFocusContainer,
-} from '@salik1992/tv-tools/focus';
+import { FocusManager, TableFocusContainer } from '@salik1992/tv-tools/focus';
+import { installHtmlRuntime, toKeyboardEvent } from '@salik1992/tv-tools/html5';
 import { FocusProvider } from './FocusProvider';
 import { ExposeFocusManager } from './mocks';
 import { useTableFocusContainer } from './useTableFocusContainer';
+
+installHtmlRuntime();
 
 const ID = 'test';
 
 const focusManager = createRef<FocusManager>();
 const press = (key: Key) => {
-	const event = key.toKeyboardEvent('keydown');
-	const target = document.createElement('div');
-	target.id = ID;
+	const event = toKeyboardEvent(key, 'keydown');
 	focusManager.current?.handleKeyEvent('keydown', 'bubble', {
 		code: event.code,
-		target,
+		targetId: ID,
 		preventDefault: () => event.preventDefault(),
 		stopPropagation: () => event.stopPropagation(),
-	} as unknown as ControlEvent);
+	});
 };
 const Wrapper = ({ children }: PropsWithChildren) => {
 	return (

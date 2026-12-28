@@ -6,6 +6,7 @@ import {
 	useRef,
 } from 'react';
 import { Interactable as InteractableBase } from '@salik1992/tv-tools/focus';
+import { HtmlFocusable } from '@salik1992/tv-tools/html5';
 import { useFocusContext } from './useFocusContext';
 
 /**
@@ -75,9 +76,23 @@ export const Interactable = ({
 		}
 	});
 
-	useEffect(() => {
-		interactable?.setElement(ref.current);
-	}, [interactable, ref.current]);
+	useLayoutEffect(() => {
+		const element = ref.current;
+		if (!interactable || !element) {
+			return;
+		}
+		const focusable = new HtmlFocusable(element, {
+			onPress: () => interactable.press(),
+			onMouseOver: () => {
+				focusManager.focus(interactable.id, { preventScroll: true });
+			},
+		});
+		interactable.setFocusable(focusable);
+		return () => {
+			focusable.destroy();
+			interactable.setFocusable(null);
+		};
+	}, [interactable, focusManager, ref.current]);
 
 	useEffect(() => {
 		if (focusOnMount && interactable) {

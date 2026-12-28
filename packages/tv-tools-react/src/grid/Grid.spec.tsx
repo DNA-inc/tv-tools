@@ -3,6 +3,7 @@ import { act, render } from '@testing-library/react';
 import { DOWN, LEFT, RIGHT, UP } from '@salik1992/tv-tools/control';
 import type { FocusManager } from '@salik1992/tv-tools/focus';
 import { BasicGrid } from '@salik1992/tv-tools/grid/BasicGrid';
+import { toKeyboardEvent } from '@salik1992/tv-tools/html5';
 import { Performance } from '@salik1992/tv-tools/utils/Performance';
 import { FocusProvider, Interactable } from '../focus';
 import { ExposeFocusManager, assertFocusManager } from '../focus/mocks';
@@ -121,7 +122,7 @@ describe('Grid', () => {
 		act(() => {
 			container
 				.querySelector('#grid-g0-e0')
-				?.dispatchEvent(RIGHT.toKeyboardEvent('keydown'));
+				?.dispatchEvent(toKeyboardEvent(RIGHT, 'keydown'));
 		});
 		expect(focusSpy).toHaveBeenCalledWith('grid-g0-e1', {
 			preventScroll: true,
@@ -132,7 +133,7 @@ describe('Grid', () => {
 		act(() => {
 			container
 				.querySelector('#grid-g0-e1')
-				?.dispatchEvent(DOWN.toKeyboardEvent('keydown'));
+				?.dispatchEvent(toKeyboardEvent(DOWN, 'keydown'));
 		});
 		expect(focusSpy).toHaveBeenCalledWith('grid-g1-e1', {
 			preventScroll: true,
@@ -191,7 +192,7 @@ describe('Grid', () => {
 		act(() => {
 			container
 				.querySelector('#grid-g1-e1')
-				?.dispatchEvent(UP.toKeyboardEvent('keydown'));
+				?.dispatchEvent(toKeyboardEvent(UP, 'keydown'));
 		});
 		expect(focusSpy).toHaveBeenCalledWith('grid-g0-e1', {
 			preventScroll: true,
@@ -202,7 +203,7 @@ describe('Grid', () => {
 		act(() => {
 			container
 				.querySelector('#grid-g0-e1')
-				?.dispatchEvent(LEFT.toKeyboardEvent('keydown'));
+				?.dispatchEvent(toKeyboardEvent(LEFT, 'keydown'));
 		});
 		expect(focusSpy).toHaveBeenCalledWith('grid-g0-e0', {
 			preventScroll: true,

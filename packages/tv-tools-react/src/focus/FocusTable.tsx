@@ -162,26 +162,22 @@ export const FocusTable = ({
 	} = useTableFocusContainer(id);
 
 	useOnLeft(
-		(event) =>
-			container.moveFocus({ x: -1 }, (event.target as HTMLElement).id),
+		(event) => container.moveFocus({ x: -1 }, event.targetId),
 		[container],
 	);
 
 	useOnRight(
-		(event) =>
-			container.moveFocus({ x: 1 }, (event.target as HTMLElement).id),
+		(event) => container.moveFocus({ x: 1 }, event.targetId),
 		[container],
 	);
 
 	useOnUp(
-		(event) =>
-			container.moveFocus({ y: -1 }, (event.target as HTMLElement).id),
+		(event) => container.moveFocus({ y: -1 }, event.targetId),
 		[container],
 	);
 
 	useOnDown(
-		(event) =>
-			container.moveFocus({ y: 1 }, (event.target as HTMLElement).id),
+		(event) => container.moveFocus({ y: 1 }, event.targetId),
 		[container],
 	);
 

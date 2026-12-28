@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { act, render } from '@testing-library/react';
 import { ENTER } from '@salik1992/tv-tools/control';
+import { toKeyboardEvent } from '@salik1992/tv-tools/html5';
 import {
 	backspace,
 	del,
@@ -111,7 +112,7 @@ const Test = () => {
 };
 
 const press = (key: Element | undefined | null) => {
-	key?.dispatchEvent(ENTER.toKeyboardEvent('keydown'));
+	key?.dispatchEvent(toKeyboardEvent(ENTER, 'keydown'));
 	jest.runAllTimers();
 };
 
@@ -132,7 +133,7 @@ describe('InputWithVirtualKeyboard', () => {
 		});
 		act(() => {
 			const input = container.querySelector('#input');
-			input?.dispatchEvent(ENTER.toKeyboardEvent('keydown'));
+			input?.dispatchEvent(toKeyboardEvent(ENTER, 'keydown'));
 			jest.runAllTimers();
 		});
 		const wrapper = container.querySelector('.keyboard-wrapper');
@@ -146,7 +147,7 @@ describe('InputWithVirtualKeyboard', () => {
 		});
 		act(() => {
 			const input = container.querySelector('#input');
-			input?.dispatchEvent(ENTER.toKeyboardEvent('keydown'));
+			input?.dispatchEvent(toKeyboardEvent(ENTER, 'keydown'));
 			jest.runAllTimers();
 		});
 

@@ -8,7 +8,8 @@ import {
 	RED,
 	YELLOW,
 } from '@salik1992/tv-tools/control';
-import type { ControlEvent, FocusManager } from '@salik1992/tv-tools/focus';
+import type { FocusManager } from '@salik1992/tv-tools/focus';
+import { assignTargetId, toKeyboardEvent } from '@salik1992/tv-tools/html5';
 import { FocusProvider } from './FocusProvider';
 import { ExposeFocusManager } from './mocks';
 import { useKeySequenceListener } from './useKeySequenceListener';
@@ -18,7 +19,7 @@ const press = (key: Key) => {
 	focusManager.current?.handleKeyEvent(
 		'keydown',
 		'bubble',
-		key.toKeyboardEvent('keydown') as ControlEvent,
+		assignTargetId(toKeyboardEvent(key, 'keydown')),
 	);
 };
 const Wrapper = ({ children }: PropsWithChildren) => (

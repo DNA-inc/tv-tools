@@ -1,3 +1,4 @@
+import { HtmlTextInput } from '../html5/HtmlTextInput';
 import { VirtualKeyboard } from './VirtualKeyboard';
 import {
 	backspace,
@@ -212,16 +213,21 @@ describe('VirtualKeyboard', () => {
 			virtualKeyboard.removeEventListener('renderData', renderData);
 		});
 
-		it('should react to HW keyboard events and type printable characters', () => {
-			const addChar = jest.fn();
-			virtualKeyboard.addEventListener('addChar', addChar);
-			const eventControl = new KeyboardEvent('keydown', { key: 'Shift' });
-			virtualKeyboard.onKeyDown(eventControl);
-			const eventPrintable = new KeyboardEvent('keydown', { key: 'a' });
-			virtualKeyboard.onKeyDown(eventPrintable);
+		it('should finish when enter or back is pressed', () => {
+			const doneListener = jest.fn();
+			virtualKeyboard.addEventListener('done', doneListener);
+			expect(
+				virtualKeyboard.onKeyDown({ code: 'Enter', keyCode: 13 }),
+			).toBe(true);
+			expect(
+				virtualKeyboard.onKeyDown({ code: 'Escape', keyCode: 27 }),
+			).toBe(true);
+			expect(
+				virtualKeyboard.onKeyDown({ code: 'KeyA', keyCode: 65 }),
+			).toBe(false);
 			jest.runAllTimers();
-			expect(addChar.mock.calls).toEqual([['a']]);
-			virtualKeyboard.removeEventListener('addChar', addChar);
+			expect(doneListener).toHaveBeenCalledTimes(2);
+			virtualKeyboard.removeEventListener('done', doneListener);
 		});
 	});
 
@@ -229,7 +235,7 @@ describe('VirtualKeyboard', () => {
 		const input = document.createElement('input');
 
 		beforeAll(() => {
-			virtualKeyboard.assignInput(input);
+			virtualKeyboard.assignInput(new HtmlTextInput(input));
 			const abcKey = getKeyById('abc');
 			abcKey?.onPress();
 		});
@@ -312,14 +318,6 @@ describe('VirtualKeyboard', () => {
 			const backspaceKey = getKeyById('backspace');
 			backspaceKey?.onPress();
 			expect(input.value).toBe('1231');
-		});
-
-		it('should react to HW keyboard events and type printable characters', () => {
-			const eventControl = new KeyboardEvent('keydown', { key: 'Shift' });
-			virtualKeyboard.onKeyDown(eventControl);
-			const eventPrintable = new KeyboardEvent('keydown', { key: 'a' });
-			virtualKeyboard.onKeyDown(eventPrintable);
-			expect(input.value).toBe('123a1');
 		});
 	});
 });

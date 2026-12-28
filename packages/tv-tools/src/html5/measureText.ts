@@ -1,5 +1,5 @@
+import type { CharRenderData, PxRenderData } from '../input/types';
 import { isRtl } from '../utils/isRtl';
-import type { CharRenderData, PxRenderData } from './types';
 
 /**
  * Converts the char render data to px render data.
@@ -8,7 +8,7 @@ import type { CharRenderData, PxRenderData } from './types';
  * @param textNode The text node that is used to render the input text.
  * @returns The px render data.
  */
-export function charRenderDataToPxRenderData(
+export function measureText(
 	renderData: CharRenderData | undefined,
 	textNode: ChildNode | null | undefined,
 ): PxRenderData {

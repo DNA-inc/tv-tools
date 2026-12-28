@@ -1,6 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import { act, render } from '@testing-library/react';
 import { BACK, ENTER, type Key } from '@salik1992/tv-tools/control';
+import { toKeyboardEvent } from '@salik1992/tv-tools/html5';
 import { backspace, done, layout } from '@salik1992/tv-tools/virtual-keyboard';
 import { FocusProvider, Interactable } from '../focus';
 import { VirtualKeyboard } from './VirtualKeyboard';
@@ -50,7 +51,7 @@ const expectPressResultBase =
 			const event =
 				keyOrEvent instanceof KeyboardEvent
 					? keyOrEvent
-					: keyOrEvent.toKeyboardEvent('keydown');
+					: toKeyboardEvent(keyOrEvent, 'keydown');
 			key?.dispatchEvent(event);
 			jest.runAllTimers();
 		});
@@ -168,7 +169,7 @@ describe('VirtualKeyboard', () => {
 
 		act(() => {
 			const abcKey = container.querySelector('#keyboard-vk-numbers');
-			abcKey?.dispatchEvent(ENTER.toKeyboardEvent('keydown'));
+			abcKey?.dispatchEvent(toKeyboardEvent(ENTER, 'keydown'));
 			jest.runAllTimers();
 		});
 
@@ -177,7 +178,7 @@ describe('VirtualKeyboard', () => {
 
 		act(() => {
 			const abcKey = container.querySelector('#keyboard-vk-abc');
-			abcKey?.dispatchEvent(ENTER.toKeyboardEvent('keydown'));
+			abcKey?.dispatchEvent(toKeyboardEvent(ENTER, 'keydown'));
 			jest.runAllTimers();
 		});
 

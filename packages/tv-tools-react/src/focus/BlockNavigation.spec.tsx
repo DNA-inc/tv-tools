@@ -1,6 +1,7 @@
 import type { PropsWithChildren } from 'react';
 import { render } from '@testing-library/react';
 import { DOWN, LEFT, RIGHT, UP } from '@salik1992/tv-tools/control';
+import { toKeyboardEvent } from '@salik1992/tv-tools/html5';
 import { BlockNavigation } from './BlockNavigation';
 import { FocusProvider } from './FocusProvider';
 import { Interactable } from './Interactable';
@@ -61,10 +62,10 @@ describe('BlockNavigation', () => {
 		);
 		const interactable = container.querySelector('#test');
 		expect(interactable).toBeTruthy();
-		interactable?.dispatchEvent(LEFT.toKeyboardEvent('keydown'));
-		interactable?.dispatchEvent(RIGHT.toKeyboardEvent('keydown'));
-		interactable?.dispatchEvent(UP.toKeyboardEvent('keydown'));
-		interactable?.dispatchEvent(DOWN.toKeyboardEvent('keydown'));
+		interactable?.dispatchEvent(toKeyboardEvent(LEFT, 'keydown'));
+		interactable?.dispatchEvent(toKeyboardEvent(RIGHT, 'keydown'));
+		interactable?.dispatchEvent(toKeyboardEvent(UP, 'keydown'));
+		interactable?.dispatchEvent(toKeyboardEvent(DOWN, 'keydown'));
 		expect(onLeft).toHaveBeenCalled();
 		expect(onRight).toHaveBeenCalled();
 		expect(onUp).toHaveBeenCalled();
@@ -89,10 +90,10 @@ describe('BlockNavigation', () => {
 		);
 		const interactable = container.querySelector('#test');
 		expect(interactable).toBeTruthy();
-		interactable?.dispatchEvent(LEFT.toKeyboardEvent('keydown'));
-		interactable?.dispatchEvent(RIGHT.toKeyboardEvent('keydown'));
-		interactable?.dispatchEvent(UP.toKeyboardEvent('keydown'));
-		interactable?.dispatchEvent(DOWN.toKeyboardEvent('keydown'));
+		interactable?.dispatchEvent(toKeyboardEvent(LEFT, 'keydown'));
+		interactable?.dispatchEvent(toKeyboardEvent(RIGHT, 'keydown'));
+		interactable?.dispatchEvent(toKeyboardEvent(UP, 'keydown'));
+		interactable?.dispatchEvent(toKeyboardEvent(DOWN, 'keydown'));
 		expect(onLeft).not.toHaveBeenCalled();
 		expect(onRight).not.toHaveBeenCalled();
 		expect(onUp).not.toHaveBeenCalled();

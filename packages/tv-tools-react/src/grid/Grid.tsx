@@ -15,6 +15,7 @@ import type {
 	RenderDataGroup,
 } from '@salik1992/tv-tools/grid';
 import { FocusContext, useFocusContainer } from '../focus';
+import { type WithDomFocusGroup, withDomFocus } from '../utils/domFocus';
 import { useThrottledCallback } from '../utils/useThrottledCallback';
 
 const isFirstGroup = (index: number, elementsPerGroup: number) =>
@@ -52,7 +53,7 @@ export const Grid = <T, Configuration extends Record<string, unknown>>({
 	/* The configuration of the grid. */
 	configuration: Omit<GridSetup<T, Configuration>, 'id'>;
 	/* The function that renders each element. */
-	renderGroup: (element: RenderDataGroup<T>) => ReactNode;
+	renderGroup: (element: WithDomFocusGroup<RenderDataGroup<T>>) => ReactNode;
 	/* The data to render in the list. */
 	data: T[];
 	/* Orientation of the grid that will change control keys. Default: vertical */
@@ -130,7 +131,7 @@ export const Grid = <T, Configuration extends Record<string, unknown>>({
 		(e?: ControlEvent) => {
 			return moveByOneInBetweenGroups ||
 				dataIndex % configuration.elementsPerGroup !== 0
-				? grid.moveBy(-1, (e?.target as HTMLElement | undefined)?.id)
+				? grid.moveBy(-1, e?.targetId)
 				: false;
 		},
 		[grid, renderData, dataIndex],
@@ -139,10 +140,7 @@ export const Grid = <T, Configuration extends Record<string, unknown>>({
 	const backwardJump = useThrottledCallback(
 		(e?: ControlEvent) => {
 			return !isFirstGroup(dataIndex, configuration.elementsPerGroup)
-				? grid.moveBy(
-						-configuration.elementsPerGroup,
-						(e?.target as HTMLElement | undefined)?.id,
-					)
+				? grid.moveBy(-configuration.elementsPerGroup, e?.targetId)
 				: false;
 		},
 		[grid, renderData, dataIndex],
@@ -155,7 +153,7 @@ export const Grid = <T, Configuration extends Record<string, unknown>>({
 			return moveByOneInBetweenGroups ||
 				dataIndex % configuration.elementsPerGroup !==
 					configuration.elementsPerGroup - 1
-				? grid.moveBy(1, (e?.target as HTMLElement | undefined)?.id)
+				? grid.moveBy(1, e?.targetId)
 				: false;
 		},
 		[grid, renderData, dataIndex],
@@ -168,10 +166,7 @@ export const Grid = <T, Configuration extends Record<string, unknown>>({
 				configuration.elementsPerGroup,
 				data.length,
 			)
-				? grid.moveBy(
-						configuration.elementsPerGroup,
-						(e?.target as HTMLElement | undefined)?.id,
-					)
+				? grid.moveBy(configuration.elementsPerGroup, e?.targetId)
 				: false;
 		},
 		[grid, renderData, dataIndex],
@@ -261,7 +256,12 @@ export const Grid = <T, Configuration extends Record<string, unknown>>({
 						transform: `translate${orientation === 'horizontal' ? 'X' : 'Y'}(-${renderData.baseOffset}px)`,
 					}}
 				>
-					{renderData.groups.map(renderGroup)}
+					{renderData.groups.map((group) =>
+						renderGroup({
+							...group,
+							elements: group.elements.map(withDomFocus),
+						}),
+					)}
 				</div>
 				{renderData.previousArrow &&
 					!isFirstGroup(

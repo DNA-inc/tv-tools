@@ -2,6 +2,7 @@ import { type PropsWithChildren, createRef } from 'react';
 import { act, render } from '@testing-library/react';
 import { LEFT, RIGHT } from '@salik1992/tv-tools/control';
 import type { FocusManager } from '@salik1992/tv-tools/focus';
+import { toKeyboardEvent } from '@salik1992/tv-tools/html5';
 import { BasicList } from '@salik1992/tv-tools/list/BasicList';
 import { Performance } from '@salik1992/tv-tools/utils/Performance';
 import { FocusProvider, Interactable } from '../focus';
@@ -108,7 +109,7 @@ describe('List', () => {
 		act(() =>
 			container
 				.querySelector('#list-0')
-				?.dispatchEvent(RIGHT.toKeyboardEvent('keydown')),
+				?.dispatchEvent(toKeyboardEvent(RIGHT, 'keydown')),
 		);
 		expect(focusSpy).toHaveBeenNthCalledWith(2, 'list-1', {
 			preventScroll: true,
@@ -167,7 +168,7 @@ describe('List', () => {
 		act(() =>
 			container
 				.querySelector('#list-1')
-				?.dispatchEvent(LEFT.toKeyboardEvent('keydown')),
+				?.dispatchEvent(toKeyboardEvent(LEFT, 'keydown')),
 		);
 		expect(focusSpy).toHaveBeenNthCalledWith(7, 'list-0', {
 			preventScroll: true,

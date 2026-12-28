@@ -1,25 +1,13 @@
 import { BLUE, GREEN, type Key, RED, YELLOW } from '../control';
+import { configureRuntime, fallbackRuntime } from '../platform';
 import { FocusManager } from './FocusManager';
 import type { ControlEvent } from './types';
 
 const mockEvent = (targetId: string): ControlEvent => ({
-	target: (() => {
-		const el = document.createElement('div');
-		el.id = targetId;
-		return el;
-	})(),
+	targetId,
 	preventDefault: jest.fn(),
 	stopPropagation: jest.fn(),
 });
-
-const getFocusableElement = (id: string) => {
-	const el = document.createElement('div');
-	el.id = id;
-	el.tabIndex = 0;
-	const onKeyDown = jest.fn();
-	el.addEventListener('keydown', onKeyDown);
-	return { el, cleanUp: () => el.removeEventListener('keydown', onKeyDown) };
-};
 
 describe('focus', () => {
 	const focus = new FocusManager();
@@ -214,26 +202,16 @@ describe('focus', () => {
 
 	describe('key sequences', () => {
 		const keyPress = (key: Key) => {
-			focus.handleKeyEvent(
-				'keydown',
-				'capture',
-				key.toKeyboardEvent('keydown') as unknown as ControlEvent,
-			);
-			focus.handleKeyEvent(
-				'keydown',
-				'bubble',
-				key.toKeyboardEvent('keydown') as unknown as ControlEvent,
-			);
-			focus.handleKeyEvent(
-				'keyup',
-				'capture',
-				key.toKeyboardEvent('keyup') as unknown as ControlEvent,
-			);
-			focus.handleKeyEvent(
-				'keyup',
-				'bubble',
-				key.toKeyboardEvent('keyup') as unknown as ControlEvent,
-			);
+			const event = (_type: 'keydown' | 'keyup'): ControlEvent => ({
+				targetId: '',
+				...key.toKeyInformation(),
+				preventDefault: jest.fn(),
+				stopPropagation: jest.fn(),
+			});
+			focus.handleKeyEvent('keydown', 'capture', event('keydown'));
+			focus.handleKeyEvent('keydown', 'bubble', event('keydown'));
+			focus.handleKeyEvent('keyup', 'capture', event('keyup'));
+			focus.handleKeyEvent('keyup', 'bubble', event('keyup'));
 		};
 
 		it('should call a key sequence when the sequence is reached', () => {
@@ -278,21 +256,25 @@ describe('focus', () => {
 	});
 
 	describe('focus fallback', () => {
-		const a = getFocusableElement('a');
-		const b = getFocusableElement('b');
-		const c = getFocusableElement('c');
-		const d = getFocusableElement('d');
+		let activeId: string | null = null;
 
 		beforeAll(() => {
-			const activeElementSpy = jest.spyOn(
-				document,
-				'activeElement',
-				'get',
-			);
-			focus.addFocusId('a', () => activeElementSpy.mockReturnValue(a.el));
-			focus.addFocusId('b', () => activeElementSpy.mockReturnValue(b.el));
-			focus.addFocusId('c', () => activeElementSpy.mockReturnValue(c.el));
-			focus.addFocusId('d', () => activeElementSpy.mockReturnValue(d.el));
+			configureRuntime({
+				...fallbackRuntime,
+				activeFocusId: () => activeId,
+			});
+			focus.addFocusId('a', () => {
+				activeId = 'a';
+			});
+			focus.addFocusId('b', () => {
+				activeId = 'b';
+			});
+			focus.addFocusId('c', () => {
+				activeId = 'c';
+			});
+			focus.addFocusId('d', () => {
+				activeId = 'd';
+			});
 			focus.addParentChild('c', 'd');
 		});
 
@@ -301,14 +283,14 @@ describe('focus', () => {
 			focus.removeFocusId('b');
 			focus.removeFocusId('c');
 			focus.removeFocusId('d');
+			configureRuntime(fallbackRuntime);
 		});
 
 		it('should fallback to parent when child is removed', () => {
 			focus.focus('d');
-			expect(document.activeElement).toBe(d.el);
+			expect(activeId).toBe('d');
 			focus.removeFocusId('d');
-			d.cleanUp();
-			expect(document.activeElement).toBe(c.el);
+			expect(activeId).toBe('c');
 		});
 
 		it('should fallback to last focused element when all parents are removed', () => {
@@ -317,8 +299,7 @@ describe('focus', () => {
 			focus.focus('a');
 			focus.focus('c');
 			focus.removeFocusId('c');
-			c.cleanUp();
-			expect(document.activeElement).toBe(a.el);
+			expect(activeId).toBe('a');
 		});
 
 		it('should not repeat elements in history', () => {
@@ -346,9 +327,7 @@ describe('focus', () => {
 
 		beforeAll(() => {
 			const onFocus = (id: string) => () => {
-				focus.handleFocusEvent({
-					target: { id },
-				} as unknown as FocusEvent);
+				focus.handleFocus(id);
 			};
 			focus.addFocusId('grandparent', onFocus('grandparent'));
 			focus.addFocusId('parent-a', onFocus('parent-a'));

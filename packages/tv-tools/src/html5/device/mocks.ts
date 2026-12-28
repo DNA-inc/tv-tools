@@ -1,4 +1,4 @@
-import type { Feature } from './base';
+import type { Feature } from '../../device/base';
 
 export const Features: Feature[] = [
 	'volume',

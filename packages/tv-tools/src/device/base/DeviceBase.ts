@@ -34,7 +34,7 @@ export abstract class DeviceBase implements Device {
 	}
 
 	public restartApplication(): void {
-		window.location.reload();
+		logger.warn('restartApplication not supported');
 	}
 
 	public abstract getVolume(): Promise<Volume>;

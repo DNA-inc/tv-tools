@@ -1,4 +1,5 @@
 import { FocusManager, Interactable } from '../focus';
+import { HtmlTextInput } from '../html5/HtmlTextInput';
 import { Input } from './Input';
 
 jest.useFakeTimers();
@@ -7,9 +8,20 @@ describe('Input', () => {
 	const focus = new FocusManager();
 	const div = document.createElement('div');
 	const interactable = new Interactable(focus, 'input');
-	interactable.setElement(div);
+	interactable.setFocusable({
+		focus: (options) => {
+			div.focus(options);
+		},
+		setFocusId: (id) => {
+			div.id = id;
+		},
+		setTabIndex: (index) => {
+			div.tabIndex = index;
+		},
+	});
 	const input = new Input(focus, interactable);
 	const element = document.createElement('input');
+	const textInput = new HtmlTextInput(element);
 	const rdSpy = jest.fn();
 	const activeElementSpy = jest.spyOn(document, 'activeElement', 'get');
 
@@ -38,7 +50,7 @@ describe('Input', () => {
 
 	it('should set input element', () => {
 		const spy = jest.spyOn(element, 'addEventListener');
-		input.setInputElement(element);
+		input.setTextInput(textInput);
 		expect(spy.mock.calls).toEqual([
 			['blur', expect.any(Function)],
 			['select', expect.any(Function)],
@@ -52,7 +64,7 @@ describe('Input', () => {
 
 	it('should clean up input element when next one is passed', () => {
 		const spy = jest.spyOn(element, 'removeEventListener');
-		input.setInputElement(null);
+		input.setTextInput(null);
 		expect(spy.mock.calls).toEqual([
 			['blur', expect.any(Function)],
 			['select', expect.any(Function)],
@@ -65,7 +77,7 @@ describe('Input', () => {
 	});
 
 	it('should setup input element again', () => {
-		input.setInputElement(element);
+		input.setTextInput(textInput);
 	});
 
 	it('should call focus the input element when interactable is pressed', () => {
@@ -74,7 +86,7 @@ describe('Input', () => {
 		focus.focus('input');
 		focus.handleKeyEvent('keydown', 'bubble', {
 			code: 'Enter',
-			target: div,
+			targetId: div.id,
 			preventDefault: jest.fn(),
 			stopPropagation: jest.fn(),
 		});

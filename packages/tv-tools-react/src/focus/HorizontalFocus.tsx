@@ -43,7 +43,7 @@ export const HorizontalFocus = ({
 
 	useOnLeft(
 		(event: ControlEvent) => {
-			return container.moveFocus(-1, (event.target as HTMLElement).id);
+			return container.moveFocus(-1, event.targetId);
 		},
 		[container],
 		{ ignoreRtl },
@@ -51,7 +51,7 @@ export const HorizontalFocus = ({
 
 	useOnRight(
 		(event: ControlEvent) => {
-			return container.moveFocus(1, (event.target as HTMLElement).id);
+			return container.moveFocus(1, event.targetId);
 		},
 		[container],
 		{ ignoreRtl },

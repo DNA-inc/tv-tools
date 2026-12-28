@@ -1,4 +1,5 @@
 import type { Key } from '../control';
+import { activeFocusId } from '../platform';
 import { uuidV4 } from '../utils/uuidV4';
 import type {
 	ControlEvent,
@@ -6,6 +7,7 @@ import type {
 	ControlPhase,
 	ControlType,
 	FocusFunction,
+	FocusOptions,
 	FocusWithinListener,
 } from './types';
 
@@ -114,7 +116,7 @@ export class FocusManager {
 		const parentId = this.getParent(id);
 		this.parents.delete(id);
 		this.removeFromFocusHistory(id);
-		if (id === (document.activeElement as HTMLElement).id) {
+		if (id === activeFocusId()) {
 			this.focusRestoreAttempt(parentId);
 		}
 	}
@@ -273,11 +275,10 @@ export class FocusManager {
 	}
 
 	/**
-	 * Handles focus event for focusWithinListeners
-	 * @param event - original focus event
+	 * Handles focus moving to a view for focusWithinListeners.
+	 * @param targetId - id of the view that was focused
 	 */
-	public handleFocusEvent(e: FocusEvent) {
-		const targetId = (e.target as HTMLElement).id;
+	public handleFocus(targetId: string) {
 		if (this.children.has(targetId)) {
 			const childrenPath = this.getEventChildren(targetId);
 			for (let i = 1; i < childrenPath.length; i++) {
@@ -325,11 +326,7 @@ export class FocusManager {
 		type: ControlType,
 		event: E,
 	) {
-		const { target } = event;
-		if (!(target instanceof HTMLElement)) {
-			return false;
-		}
-		const currentNodeId: string | null = target.id ?? null;
+		const currentNodeId = event.targetId;
 		if (!this.focusIds.has(currentNodeId)) {
 			return false;
 		}
@@ -360,11 +357,7 @@ export class FocusManager {
 		type: ControlType,
 		event: E,
 	) {
-		const { target } = event;
-		if (!(target instanceof HTMLElement)) {
-			return false;
-		}
-		let currentNodeId: string | null = target.id ?? null;
+		let currentNodeId: string | null = event.targetId;
 		if (!this.focusIds.has(currentNodeId)) {
 			return false;
 		}

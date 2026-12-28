@@ -1,6 +1,11 @@
+import { configureRuntime, fallbackRuntime } from '../platform';
 import { KeyInternal as Key } from './KeyInternal';
 
 describe('Key', () => {
+	afterEach(() => {
+		configureRuntime(fallbackRuntime);
+	});
+
 	it('should recognize itself', () => {
 		const enter = new Key([13], ['Enter']);
 		const eventWithKeyCodeOnly = { keyCode: 13 };
@@ -27,18 +32,19 @@ describe('Key', () => {
 		const rightToLeft = { keyCode: 39, code: 'ArrowRight' };
 		expect(left.is(leftToRight)).toBe(true);
 		expect(left.is(rightToLeft)).toBe(false);
-		document.documentElement.dir = 'rtl';
+		configureRuntime({
+			...fallbackRuntime,
+			isRtl: () => true,
+		});
 		expect(left.is(leftToRight)).toBe(false);
 		expect(left.is(rightToLeft)).toBe(true);
 		expect(left.is(leftToRight, { ignoreRtl: true })).toBe(true);
 		expect(left.is(rightToLeft, { ignoreRtl: true })).toBe(false);
-		document.documentElement.dir = 'ltr';
 	});
 
-	it('should recognize its own event', () => {
+	it('should recognize its own key information', () => {
 		const enter = new Key([13], ['Enter']);
-		const event = enter.toKeyboardEvent('keydown');
-		expect(enter.is(event)).toBe(true);
+		expect(enter.is(enter.toKeyInformation())).toBe(true);
 	});
 
 	it('converts to string nicely', () => {

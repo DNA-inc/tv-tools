@@ -7,10 +7,10 @@ import {
 	useState,
 } from 'react';
 import { Interactable as InteractableBase } from '@salik1992/tv-tools/focus';
+import { HtmlTextInput, measureText } from '@salik1992/tv-tools/html5';
 import {
 	type CharRenderData,
 	type PxRenderData,
-	charRenderDataToPxRenderData,
 } from '@salik1992/tv-tools/input';
 import { Interactable, useFocusManager } from '../focus';
 import { useMultiRef } from '../utils/useMultiRef';
@@ -76,19 +76,11 @@ export const Input = ({
 
 	// Render data handling
 	const [renderData, setRenderData] = useState<PxRenderData>(
-		charRenderDataToPxRenderData(
-			input?.getRenderData(),
-			textRef.current?.firstChild,
-		),
+		measureText(input?.getRenderData(), textRef.current?.firstChild),
 	);
 
 	const onRenderData = (renderData: CharRenderData) => {
-		setRenderData(
-			charRenderDataToPxRenderData(
-				renderData,
-				textRef.current?.firstChild,
-			),
-		);
+		setRenderData(measureText(renderData, textRef.current?.firstChild));
 	};
 
 	useEffect(() => {
@@ -104,8 +96,15 @@ export const Input = ({
 
 	// Pass element to the tv-tools Input class
 	useEffect(() => {
-		input?.setInputElement(inputRef.current);
-	}, [inputRef.current]);
+		if (!input) {
+			return;
+		}
+		const element = inputRef.current;
+		input.setTextInput(element ? new HtmlTextInput(element) : null);
+		return () => {
+			input.setTextInput(null);
+		};
+	}, [input, inputRef.current]);
 
 	// Text, caret and selection rendering
 	const visualText = (

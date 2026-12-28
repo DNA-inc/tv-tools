@@ -1,4 +1,4 @@
-import { charRenderDataToPxRenderData } from './charRenderDataToPxRenderData';
+import { measureText } from './measureText';
 
 // @ts-expect-error: mock
 Range.prototype.getBoundingClientRect = jest.fn(() => ({
@@ -12,9 +12,9 @@ Range.prototype.getBoundingClientRect = jest.fn(() => ({
 	y: 0,
 }));
 
-describe('charRenderDataToPxRenderData', () => {
+describe('measureText', () => {
 	it('should return default px render data when renderData is undefined', () => {
-		const result = charRenderDataToPxRenderData(undefined, null);
+		const result = measureText(undefined, null);
 		expect(result).toEqual({
 			type: 'px',
 			active: false,
@@ -34,7 +34,7 @@ describe('charRenderDataToPxRenderData', () => {
 			caret: 2,
 			selection: [1, 3] as [number, number],
 		};
-		const result = charRenderDataToPxRenderData(renderData, null);
+		const result = measureText(renderData, null);
 		expect(result).toEqual({
 			type: 'px',
 			active: true,
@@ -57,7 +57,7 @@ describe('charRenderDataToPxRenderData', () => {
 		const parentNode = document.createElement('div');
 		const textNode = document.createTextNode('test');
 		parentNode.appendChild(textNode);
-		const result = charRenderDataToPxRenderData(renderData, textNode);
+		const result = measureText(renderData, textNode);
 		expect(result).toEqual({
 			type: 'px',
 			active: true,

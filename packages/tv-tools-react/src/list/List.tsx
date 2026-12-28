@@ -15,6 +15,7 @@ import type {
 	RenderDataElement,
 } from '@salik1992/tv-tools/list';
 import { FocusContext, useFocusContainer } from '../focus';
+import { type WithDomFocus, withDomFocus } from '../utils/domFocus';
 import { useThrottledCallback } from '../utils/useThrottledCallback';
 
 const ignoreKey: ControlListener = () => false;
@@ -41,7 +42,7 @@ export const List = <T, Configuration extends Record<string, unknown>>({
 	/* The configuration of the list. */
 	configuration: Omit<ListSetup<T, Configuration>, 'id'>;
 	/* The function that renders each element. */
-	renderItem: (element: RenderDataElement<T>) => ReactNode;
+	renderItem: (element: WithDomFocus<RenderDataElement<T>>) => ReactNode;
 	/* The data to render in the list. */
 	data: T[];
 	/* Orientation of the list that will change control keys. Default: horizontal */
@@ -103,7 +104,7 @@ export const List = <T, Configuration extends Record<string, unknown>>({
 	// Backwards movement from keys
 	const backward = useThrottledCallback(
 		(e?: ControlEvent) => {
-			return list.moveBy(-1, (e?.target as HTMLElement | undefined)?.id);
+			return list.moveBy(-1, e?.targetId);
 		},
 		[list, renderData],
 		{ throttledReturn: true, limitMs: throttleMs },
@@ -112,7 +113,7 @@ export const List = <T, Configuration extends Record<string, unknown>>({
 	// Forwards movement from keys
 	const forward = useThrottledCallback(
 		(e?: ControlEvent) => {
-			return list.moveBy(1, (e?.target as HTMLElement | undefined)?.id);
+			return list.moveBy(1, e?.targetId);
 		},
 		[list, renderData],
 		{ throttledReturn: true, limitMs: throttleMs },
@@ -190,7 +191,9 @@ export const List = <T, Configuration extends Record<string, unknown>>({
 						transform: `translate${orientation === 'horizontal' ? 'X' : 'Y'}(-${renderData.baseOffset}px)`,
 					}}
 				>
-					{renderData.elements.map(renderItem)}
+					{renderData.elements.map((element) =>
+						renderItem(withDomFocus(element)),
+					)}
 				</div>
 				{renderData.previousArrow && (
 					<div

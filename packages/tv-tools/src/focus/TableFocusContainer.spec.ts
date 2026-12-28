@@ -144,8 +144,7 @@ describe('TableFocusContainer', () => {
 			],
 			container,
 		);
-		// @ts-expect-error: mock event
-		focus.handleFocusEvent({ target: { id: 'e' } });
+		focus.handleFocus('e');
 		const spy = jest.spyOn(focus, 'focus');
 		container.focus({ preventScroll: true });
 		expect(spy).toHaveBeenCalledWith('e', { preventScroll: true });

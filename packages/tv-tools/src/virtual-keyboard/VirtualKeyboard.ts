@@ -1,7 +1,8 @@
 import { BACK, ENTER } from '../control';
+import type { KeyInformation } from '../control/types';
+import type { TextInput } from '../platform/types';
 import { EventListener, type IEventListener } from '../utils/EventListener';
 import { toEntries } from '../utils/toEntries';
-import { NON_PRINTABLE_CHARS } from './NonPrintableChars';
 import {
 	ADD,
 	BACKSPACE,
@@ -62,9 +63,9 @@ export class VirtualKeyboard implements IEventListener<VirtualKeyboardEvents> {
 	protected effect: Effect = Effect.NONE;
 
 	/**
-	 * The input element that the virtual keyboard is associated with.
+	 * The text field that the virtual keyboard edits.
 	 */
-	protected input: HTMLInputElement | undefined;
+	protected textInput: TextInput | undefined;
 
 	public constructor(layouts: VirtualKeyboardLayouts) {
 		validateLayouts(layouts);
@@ -73,12 +74,12 @@ export class VirtualKeyboard implements IEventListener<VirtualKeyboardEvents> {
 	}
 
 	/**
-	 * Assigns an input element to the virtual keyboard.
-	 * If undefined is passed, the keyboard will not control any element.
-	 * @param input The optional input element to be assigned.
+	 * Assigns a text field to the virtual keyboard.
+	 * If undefined is passed, the keyboard will not control any field.
+	 * @param input The optional text field to edit.
 	 */
-	public assignInput(input: HTMLInputElement | undefined) {
-		this.input = input;
+	public assignInput(input: TextInput | undefined) {
+		this.textInput = input;
 	}
 
 	/**
@@ -97,20 +98,14 @@ export class VirtualKeyboard implements IEventListener<VirtualKeyboardEvents> {
 	}
 
 	/**
-	 * Handles the key down event for the virtual keyboard.
-	 * This enables using HW keyboard while the virtual keyboard is open.
-	 * @param event The keyboard event.
+	 * Handles Enter and Back while the virtual keyboard is open.
+	 * Printable hardware characters are inserted by the platform adapter.
+	 * @param event - key code and code string
+	 * @returns true when Enter or Back finished the edit
 	 */
-	public onKeyDown(event: KeyboardEvent) {
+	public onKeyDown(event: KeyInformation) {
 		if (ENTER.is(event) || BACK.is(event)) {
 			this.onDone();
-			return true;
-		}
-		if (
-			typeof event.key === 'string' &&
-			!NON_PRINTABLE_CHARS.includes(event.key)
-		) {
-			this.onChar(event.key, event.key);
 			return true;
 		}
 		return false;
@@ -208,23 +203,25 @@ export class VirtualKeyboard implements IEventListener<VirtualKeyboardEvents> {
 		};
 
 	/**
-	 * Handles the character input for the virtual keyboard.
+	 * Inserts a character into the assigned text field.
+	 * The platform adapter calls this for hardware characters.
 	 * @param rawChar The character to be added.
 	 * @param triggeredByKey The ID of the key that triggered the input.
 	 */
-	protected onChar(rawChar: string, triggeredByKey: string) {
+	public onChar(rawChar: string, triggeredByKey: string) {
 		const char =
 			this.effect === Effect.CAPS || this.effect === Effect.SHIFT
 				? rawChar.toUpperCase()
 				: rawChar;
 		this.cancelShift();
-		if (this.input) {
-			const oldValue = this.input.value;
-			const start = this.input.selectionStart ?? oldValue.length;
-			this.setInputValue(
+		if (this.textInput) {
+			const oldValue = this.textInput.getValue();
+			const start =
+				this.textInput.getSelection().start ?? oldValue.length;
+			this.textInput.setValue(
 				oldValue.slice(0, start) + char + oldValue.slice(start),
 			);
-			this.triggerInput();
+			this.textInput.notify('input');
 		}
 		this.events.triggerEvent('addChar', char);
 		this.triggerRenderData(triggeredByKey);
@@ -262,14 +259,15 @@ export class VirtualKeyboard implements IEventListener<VirtualKeyboardEvents> {
 	 * @param triggeredByKey The ID of the key that triggered the backspace action.
 	 */
 	protected onBackspace(triggeredByKey: string) {
-		if (this.input) {
-			const oldValue = this.input.value;
-			const start = this.input.selectionStart ?? oldValue.length;
-			this.setInputValue(
+		if (this.textInput) {
+			const oldValue = this.textInput.getValue();
+			const start =
+				this.textInput.getSelection().start ?? oldValue.length;
+			this.textInput.setValue(
 				oldValue.slice(0, start - 1) + oldValue.slice(start),
 			);
-			this.input.selectionStart = Math.max(0, start - 1);
-			this.triggerInput();
+			this.textInput.setCaret(Math.max(0, start - 1));
+			this.textInput.notify('input');
 		}
 		this.events.triggerEvent('removeChar');
 		this.triggerRenderData(triggeredByKey);
@@ -280,13 +278,14 @@ export class VirtualKeyboard implements IEventListener<VirtualKeyboardEvents> {
 	 * @param triggeredByKey The ID of the key that triggered the delete action.
 	 */
 	protected onDelete(triggeredByKey: string) {
-		if (this.input) {
-			const oldValue = this.input.value;
-			const start = this.input.selectionStart ?? oldValue.length;
-			this.setInputValue(
+		if (this.textInput) {
+			const oldValue = this.textInput.getValue();
+			const start =
+				this.textInput.getSelection().start ?? oldValue.length;
+			this.textInput.setValue(
 				oldValue.slice(0, start) + oldValue.slice(start + 1),
 			);
-			this.triggerInput();
+			this.textInput.notify('input');
 		}
 		this.triggerRenderData(triggeredByKey);
 	}
@@ -295,12 +294,11 @@ export class VirtualKeyboard implements IEventListener<VirtualKeyboardEvents> {
 	 * Handles the left arrow action for the virtual keyboard.
 	 */
 	protected onLeft() {
-		if (this.input) {
-			this.input.selectionStart = Math.max(
-				0,
-				(this.input.selectionStart ?? this.input.value.length) - 1,
-			);
-			this.triggerInput('select');
+		if (this.textInput) {
+			const value = this.textInput.getValue();
+			const start = this.textInput.getSelection().start ?? value.length;
+			this.textInput.setCaret(Math.max(0, start - 1));
+			this.textInput.notify('select');
 		}
 	}
 
@@ -308,12 +306,11 @@ export class VirtualKeyboard implements IEventListener<VirtualKeyboardEvents> {
 	 * Handles the right arrow action for the virtual keyboard.
 	 */
 	protected onRight() {
-		if (this.input) {
-			this.input.selectionStart = Math.min(
-				this.input.value.length,
-				(this.input.selectionStart ?? 0) + 1,
-			);
-			this.triggerInput('select');
+		if (this.textInput) {
+			const value = this.textInput.getValue();
+			const start = this.textInput.getSelection().start ?? 0;
+			this.textInput.setCaret(Math.min(value.length, start + 1));
+			this.textInput.notify('select');
 		}
 	}
 
@@ -321,9 +318,9 @@ export class VirtualKeyboard implements IEventListener<VirtualKeyboardEvents> {
 	 * Handles the home action for the virtual keyboard.
 	 */
 	protected onHome() {
-		if (this.input) {
-			this.input.selectionStart = 0;
-			this.triggerInput('select');
+		if (this.textInput) {
+			this.textInput.setCaret(0);
+			this.textInput.notify('select');
 		}
 	}
 
@@ -331,9 +328,9 @@ export class VirtualKeyboard implements IEventListener<VirtualKeyboardEvents> {
 	 * Handles the end action for the virtual keyboard.
 	 */
 	protected onEnd() {
-		if (this.input) {
-			this.input.selectionStart = this.input.value.length;
-			this.triggerInput('select');
+		if (this.textInput) {
+			this.textInput.setCaret(this.textInput.getValue().length);
+			this.textInput.notify('select');
 		}
 	}
 
@@ -415,25 +412,5 @@ export class VirtualKeyboard implements IEventListener<VirtualKeyboardEvents> {
 				focusOnMount: key.key === triggeredByKey,
 			})),
 		);
-	}
-
-	/**
-	 * Sets the value of the input element.
-	 * @param value The value to be set.
-	 */
-	protected setInputValue(value: string) {
-		if (this.input) {
-			this.input.value = value;
-		}
-	}
-
-	/**
-	 * Triggers the input event on the input element.
-	 * @param eventName The name of the event to be triggered (default: 'input').
-	 */
-	protected triggerInput(eventName = 'input') {
-		if (this.input) {
-			this.input.dispatchEvent(new Event(eventName, { bubbles: true }));
-		}
 	}
 }

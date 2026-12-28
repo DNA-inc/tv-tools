@@ -1,7 +1,6 @@
 import {
 	type CSSProperties,
 	type ComponentType,
-	type KeyboardEvent,
 	type PropsWithChildren,
 	type RefObject,
 	useCallback,
@@ -13,14 +12,18 @@ import {
 	type ControlEvent,
 	type TableFocusContainer,
 } from '@salik1992/tv-tools/focus';
-import type { VirtualKeyboardLayouts } from '@salik1992/tv-tools/virtual-keyboard';
+import { handlePrintableKey } from '@salik1992/tv-tools/html5';
+import {
+	VirtualKeyboard,
+	type VirtualKeyboardLayouts,
+} from '@salik1992/tv-tools/virtual-keyboard';
 import { useFocusManager } from '../focus';
-import { VirtualKeyboardBase } from './VirtualKeyboardBase';
+import { ReactTextInput } from './ReactTextInput';
 import { useBindListener } from './useBindListener';
 
 /**
  * VirtualKeyboardLayout is a component that renders a virtual keyboard layout.
- * It uses the VirtualKeyboardBase class to manage the keyboard state.
+ * It uses the VirtualKeyboard class to manage the keyboard state.
  * @prop layouts - The layouts to use for the keyboard.
  * @prop container - The focus container to use for the keyboard.
  * @prop Keyboard - The component to use for the keyboard (main wrapper).
@@ -62,7 +65,7 @@ export const VirtualKeyboardLayout = ({
 	inputRef?: RefObject<HTMLInputElement | null>;
 }) => {
 	const focusManager = useFocusManager();
-	const keyboard = useMemo(() => new VirtualKeyboardBase(layouts), [layouts]);
+	const keyboard = useMemo(() => new VirtualKeyboard(layouts), [layouts]);
 	const [renderData, setRenderData] = useState(keyboard.getRenderData());
 
 	// Internally used listener
@@ -73,29 +76,42 @@ export const VirtualKeyboardLayout = ({
 	useBindListener('removeChar', keyboard, onRemoveChar);
 	useBindListener('done', keyboard, onDone);
 
-	// Passtrough keydown event from HW keyboard typing
 	const onKeyDown = useCallback(
-		(event: KeyboardEvent) => {
-			keyboard.onKeyDown(event.nativeEvent);
+		(event: ControlEvent) => {
+			if (keyboard.onKeyDown(event)) {
+				return true;
+			}
+			if (
+				'nativeEvent' in event &&
+				event.nativeEvent instanceof KeyboardEvent
+			) {
+				return handlePrintableKey(keyboard, event.nativeEvent);
+			}
+			return false;
 		},
 		[keyboard],
 	);
 	useEffect(() => {
-		const params = [
+		focusManager.addEventListener(
 			container.id,
-			onKeyDown as (event: ControlEvent) => boolean,
+			onKeyDown,
 			'keydown',
 			'bubble',
-		] as const;
-		focusManager.addEventListener(...params);
+		);
 		return () => {
-			focusManager.removeEventListener(...params);
+			focusManager.removeEventListener(
+				container.id,
+				onKeyDown,
+				'keydown',
+				'bubble',
+			);
 		};
-	}, [onKeyDown]);
+	}, [container.id, focusManager, onKeyDown]);
 
 	// Assign input to keyboard
 	useEffect(() => {
-		keyboard.assignInput(inputRef?.current ?? undefined);
+		const element = inputRef?.current;
+		keyboard.assignInput(element ? new ReactTextInput(element) : undefined);
 		return () => {
 			keyboard.assignInput(undefined);
 		};

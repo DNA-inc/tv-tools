@@ -1,6 +1,7 @@
 import { clamp } from '../utils/clamp';
 import type { FocusManager } from './FocusManager';
 import { RenderProgress } from './RenderProgress';
+import type { FocusOptions } from './types';
 
 /**
  * The behavior class for focus containers. Focus container is a component that

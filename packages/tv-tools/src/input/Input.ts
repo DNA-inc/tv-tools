@@ -1,5 +1,6 @@
 import { ENTER, INPUT_DONE } from '../control';
 import type { FocusManager, Interactable } from '../focus';
+import type { TextInput, TextInputKeyEvent } from '../platform/types';
 import { EventListener, type IEventListener } from '../utils/EventListener';
 import { runAsync } from '../utils/runAsync';
 import type { CharRenderData, InputEvents, RenderData } from './types';
@@ -11,9 +12,14 @@ export class Input implements IEventListener<InputEvents> {
 	public removeEventListener = this.events.removeEventListener;
 
 	/**
-	 * The input element that is being used for input of the text.
+	 * Platform text field this input reads and focuses.
 	 */
-	protected element: HTMLInputElement | undefined;
+	protected textInput: TextInput | undefined;
+
+	/**
+	 * Removes the subscription created for {@link textInput}.
+	 */
+	protected unsubscribe: (() => void) | undefined;
 
 	/**
 	 * The render data of the Input component..
@@ -44,13 +50,24 @@ export class Input implements IEventListener<InputEvents> {
 	}
 
 	/**
-	 * Sets the input element that is being used for input of the text.
-	 * @param element The input element to be set or cleared.
+	 * Attach or clear the platform text field.
+	 * @param textInput - field to read, or null to clear it
 	 */
-	public setInputElement(element: HTMLInputElement | null) {
-		this.cleanElement();
-		this.element = element ?? undefined;
-		this.prepareElement();
+	public setTextInput(textInput: TextInput | null) {
+		this.releaseTextInput();
+		this.textInput = textInput ?? undefined;
+		if (!this.textInput) {
+			return;
+		}
+		this.unsubscribe = this.textInput.subscribe({
+			blur: this.boundOnBlur,
+			select: this.boundOnSelect,
+			keyup: this.boundOnKeyUp,
+			keydown: this.boundOnKeyDown,
+			change: this.boundOnChange,
+			input: this.boundOnChange,
+		});
+		this.updateRenderData();
 	}
 
 	/**
@@ -62,39 +79,19 @@ export class Input implements IEventListener<InputEvents> {
 	}
 
 	/**
-	 * Cleans up the input element and removes all event listeners.
+	 * Cleans up the text field subscription.
 	 */
 	public destroy() {
-		this.cleanElement();
+		this.releaseTextInput();
 	}
 
 	/**
-	 * Prepares the input element by adding all the necessary event listeners.
+	 * Drop the current text field and its event subscription.
 	 */
-	protected prepareElement() {
-		if (this.element) {
-			this.element.addEventListener('blur', this.boundOnBlur);
-			this.element.addEventListener('select', this.boundOnSelect);
-			this.element.addEventListener('keyup', this.boundOnKeyUp);
-			this.element.addEventListener('keydown', this.boundOnKeyDown);
-			this.element.addEventListener('change', this.boundOnChange);
-			this.element.addEventListener('input', this.boundOnChange);
-			this.updateRenderData();
-		}
-	}
-
-	/**
-	 * Cleans up the input element by removing all the event listeners.
-	 */
-	protected cleanElement() {
-		if (this.element) {
-			this.element.removeEventListener('blur', this.boundOnBlur);
-			this.element.removeEventListener('select', this.boundOnSelect);
-			this.element.removeEventListener('keyup', this.boundOnKeyUp);
-			this.element.removeEventListener('keydown', this.boundOnKeyDown);
-			this.element.removeEventListener('change', this.boundOnChange);
-			this.element.removeEventListener('input', this.boundOnChange);
-		}
+	protected releaseTextInput() {
+		this.unsubscribe?.();
+		this.unsubscribe = undefined;
+		this.textInput = undefined;
 	}
 
 	/**
@@ -114,39 +111,38 @@ export class Input implements IEventListener<InputEvents> {
 	 * Something has changed since the last time.
 	 */
 	protected updateRenderData() {
-		if (this.element) {
-			const caret =
-				this.element.selectionDirection === 'backward'
-					? (this.element.selectionStart ?? 0)
-					: (this.element.selectionEnd ?? 0);
-			const start = this.element.selectionStart ?? 0;
-			const end = this.element.selectionEnd ?? 0;
-			const value = this.element.value;
-			const placeholder =
-				this.element.value.length === 0 && !!this.element.placeholder;
-			const active = document.activeElement === this.element;
-			const selection =
-				start !== end
-					? ([Math.min(start, end), Math.max(start, end)] as [
-							number,
-							number,
-						])
-					: null;
-			if (
-				this.renderData.active !== active ||
-				this.renderData.placeholder !== !!placeholder ||
-				this.renderData.value !== value ||
-				this.renderData.caret !== caret ||
-				JSON.stringify(this.renderData.selection) !==
-					JSON.stringify(selection)
-			) {
-				this.renderData.active = active;
-				this.renderData.value = this.getVisualValue();
-				this.renderData.placeholder = placeholder;
-				this.renderData.caret = caret;
-				this.renderData.selection = selection;
-				this.events.triggerEvent('renderData', this.getRenderData());
-			}
+		const textInput = this.textInput;
+		if (!textInput) {
+			return;
+		}
+		const selection = textInput.getSelection();
+		const start = selection.start ?? 0;
+		const end = selection.end ?? 0;
+		const caret = selection.direction === 'backward' ? start : end;
+		const value = textInput.getValue();
+		const placeholder = value.length === 0 && !!textInput.getPlaceholder();
+		const active = textInput.isActive();
+		const selectionRange =
+			start !== end
+				? ([Math.min(start, end), Math.max(start, end)] as [
+						number,
+						number,
+					])
+				: null;
+		if (
+			this.renderData.active !== active ||
+			this.renderData.placeholder !== !!placeholder ||
+			this.renderData.value !== value ||
+			this.renderData.caret !== caret ||
+			JSON.stringify(this.renderData.selection) !==
+				JSON.stringify(selectionRange)
+		) {
+			this.renderData.active = active;
+			this.renderData.value = this.getVisualValue();
+			this.renderData.placeholder = placeholder;
+			this.renderData.caret = caret;
+			this.renderData.selection = selectionRange;
+			this.events.triggerEvent('renderData', this.getRenderData());
 		}
 	}
 
@@ -155,14 +151,14 @@ export class Input implements IEventListener<InputEvents> {
 	 * @returns The visual value of the input element
 	 */
 	protected getVisualValue() {
-		if (!this.element) {
+		if (!this.textInput) {
 			return '';
 		}
-		const { value } = this.element;
+		const value = this.textInput.getValue();
 		if (value.length === 0) {
-			return this.element.placeholder ?? '';
+			return this.textInput.getPlaceholder();
 		}
-		if (this.element.type === 'password') {
+		if (this.textInput.isPassword()) {
 			return value.replace(/./g, '●');
 		}
 		return value;
@@ -172,7 +168,7 @@ export class Input implements IEventListener<InputEvents> {
 	 * Handles the input done event.
 	 * @param event The keyboard event that triggered this function.
 	 */
-	protected inputDone(event: KeyboardEvent) {
+	protected inputDone(event: TextInputKeyEvent) {
 		this.focusInteractable();
 		event.preventDefault();
 		event.stopPropagation();
@@ -196,9 +192,9 @@ export class Input implements IEventListener<InputEvents> {
 	 * Handles the key down event of the input element.
 	 * @param event The keyboard event that triggered this function.
 	 */
-	protected onKeyDown(event: KeyboardEvent) {
+	protected onKeyDown(event: TextInputKeyEvent) {
 		runAsync(() => this.updateRenderData());
-		if (ENTER.is(event) && document.activeElement === this.element) {
+		if (ENTER.is(event) && this.textInput?.isActive()) {
 			this.inputDone(event);
 		}
 	}
@@ -207,7 +203,7 @@ export class Input implements IEventListener<InputEvents> {
 	 * Handles the key up event of the input element.
 	 * @param event The keyboard event that triggered this function.
 	 */
-	protected onKeyUp(event: KeyboardEvent) {
+	protected onKeyUp(event: TextInputKeyEvent) {
 		if (INPUT_DONE.is(event)) {
 			this.inputDone(event);
 		}
@@ -216,7 +212,6 @@ export class Input implements IEventListener<InputEvents> {
 
 	/**
 	 * Handles the change event of the input element.
-	 * @param event The keyboard event that triggered this function.
 	 */
 	protected onChange() {
 		this.updateRenderData();
@@ -227,8 +222,8 @@ export class Input implements IEventListener<InputEvents> {
 	 * @returns True if the event was handled, false otherwise.
 	 */
 	protected onInteractablePress() {
-		if (this.element) {
-			this.element.focus();
+		if (this.textInput) {
+			this.textInput.focus();
 			this.updateRenderData();
 		}
 		return true;

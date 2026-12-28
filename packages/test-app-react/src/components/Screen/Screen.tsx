@@ -1,5 +1,5 @@
 import { type PropsWithChildren, useCallback, useState } from 'react';
-import { device } from '@salik1992/tv-tools/device';
+import { device } from '@salik1992/tv-tools/html5';
 import {
 	FocusContext,
 	useFocusContainer,

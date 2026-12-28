@@ -26,10 +26,7 @@ export abstract class DataContainer<
 	/**
 	 * Stores focus listeners for the elements.
 	 */
-	protected focusListeners = new Map<
-		string,
-		<E extends { target: null | EventTarget }>(event: E) => void
-	>();
+	protected focusListeners = new Map<string, (targetId: string) => void>();
 
 	/**
 	 * Render data that contain the information of what should be rendered.
@@ -163,8 +160,8 @@ export abstract class DataContainer<
 	protected getOnFocusForElement(id: string) {
 		const listener =
 			this.focusListeners.get(id) ??
-			(<T extends { target: null | EventTarget }>(event: T) => {
-				if ((event.target as HTMLElement).id === id) {
+			((targetId: string) => {
+				if (targetId === id) {
 					const element = this.getAllElements().find(
 						(e) => e.id === id,
 					);

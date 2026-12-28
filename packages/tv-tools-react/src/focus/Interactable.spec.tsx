@@ -3,6 +3,7 @@ import { createRef } from 'react';
 import { render } from '@testing-library/react';
 import { ENTER } from '@salik1992/tv-tools/control';
 import type { FocusManager } from '@salik1992/tv-tools/focus';
+import { toKeyboardEvent } from '@salik1992/tv-tools/html5';
 import { FocusProvider } from './FocusProvider';
 import { Interactable } from './Interactable';
 import { ExposeFocusManager, assertFocusManager } from './mocks';
@@ -74,7 +75,7 @@ describe('Interactable', () => {
 			{ wrapper: Wrapper },
 		);
 		assertFocusManager(focusManager);
-		const event = ENTER.toKeyboardEvent('keydown');
+		const event = toKeyboardEvent(ENTER, 'keydown');
 		const spyStopPropagation = jest.spyOn(event, 'stopPropagation');
 		const spyPreventDefault = jest.spyOn(event, 'preventDefault');
 		container.querySelector('#i1')?.dispatchEvent(event);

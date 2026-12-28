@@ -21,19 +21,19 @@ import { useContainer } from './useContainer';
  *     } = useFocusContainer();
  *
  *     useOnLeft(
- *         (event) => container.moveFocus(-1, event.target.id),
+ *         (event) => container.moveFocus(-1, event.targetId),
  *         [container],
  *     )
  *     useOnRight(
- *         (event) => container.moveFocus(1, event.target.id),
+ *         (event) => container.moveFocus(1, event.targetId),
  *         [container],
  *     )
  *     useOnUp(
- *         (event) => container.moveFocus(-columns, event.target.id),
+ *         (event) => container.moveFocus(-columns, event.targetId),
  *         [container, columns],
  *     )
  *     useOnDown(
- *         (event) => container.moveFocus(columns, event.target.id),
+ *         (event) => container.moveFocus(columns, event.targetId),
  *         [container, columns],
  *     )
  *

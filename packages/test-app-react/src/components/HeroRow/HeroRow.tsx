@@ -2,6 +2,7 @@ import { type FocusEvent, useCallback, useMemo } from 'react';
 import type { RenderDataElement } from '@salik1992/tv-tools/list';
 import { BasicList } from '@salik1992/tv-tools/list/BasicList';
 import { List } from '@salik1992/tv-tools-react/list';
+import type { WithDomFocus } from '@salik1992/tv-tools-react/utils/domFocus';
 import type { Asset } from '@salik1992/test-app-data/types';
 import { type ListDataConfiguration } from '../../data';
 import { usePagedData } from '../../hooks/usePagedData';
@@ -43,7 +44,12 @@ export const HeroRow = ({
 	);
 
 	const renderElement = useCallback(
-		({ id, item, offset, onFocus }: RenderDataElement<Asset>) => (
+		({
+			id,
+			item,
+			offset,
+			onFocus,
+		}: WithDomFocus<RenderDataElement<Asset>>) => (
 			<Hero
 				id={id}
 				key={id}

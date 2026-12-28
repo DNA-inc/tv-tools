@@ -1,6 +1,4 @@
-import { BACK, INPUT_DONE, updateKey } from '../../control';
-import { ns } from '../../logger';
-import { noop } from '../../utils/noop';
+import { BACK, INPUT_DONE, updateKey } from '../../../control';
 import type {
 	Feature,
 	NetworkInfo,
@@ -8,8 +6,11 @@ import type {
 	ScreenSaver,
 	ScreenSize,
 	Volume,
-} from '../base';
-import { DeviceBase } from '../base';
+} from '../../../device/base';
+import { DeviceBase } from '../../../device/base';
+import { ns } from '../../../logger';
+import { noop } from '../../../utils/noop';
+import { toKeyboardEvent } from '../../keyEvent';
 import { initializeWebosTvJs } from './lib';
 import {
 	type ConnectionManagerResponse,
@@ -133,6 +134,10 @@ export class DeviceWebos extends DeviceBase {
 		PalmSystem.deactivate();
 	}
 
+	public override restartApplication(): void {
+		window.location.reload();
+	}
+
 	public override async isSupported(feature: Feature): Promise<boolean> {
 		switch (feature) {
 			case 'volume':
@@ -226,7 +231,7 @@ export class DeviceWebos extends DeviceBase {
 			document.activeElement?.tagName === 'INPUT'
 		) {
 			(document.activeElement as HTMLInputElement).dispatchEvent(
-				INPUT_DONE.toKeyboardEvent('keyup'),
+				toKeyboardEvent(INPUT_DONE, 'keyup'),
 			);
 		}
 	};
