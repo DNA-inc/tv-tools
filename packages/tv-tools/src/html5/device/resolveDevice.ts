@@ -1,4 +1,4 @@
-import type { Device } from './base';
+import type { Device } from '../../device/base';
 import { DeviceBrowser } from './browser';
 import { DeviceTizen } from './tizen';
 import { DeviceWebos } from './webos';

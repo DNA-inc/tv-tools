@@ -1,5 +1,5 @@
-import { BACK } from '../../control';
-import type { Feature } from '../base';
+import { BACK } from '../../../control';
+import type { Feature } from '../../../device/base';
 import { Features } from '../mocks';
 import { DeviceTizen } from './DeviceTizen';
 import {
@@ -184,6 +184,17 @@ describe('DeviceTizen', () => {
 		expect(
 			tizen.application.getCurrentApplication().hide,
 		).toHaveBeenCalled();
+	});
+
+	it('should reload the page on restartApplication', () => {
+		const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+		device.restartApplication();
+		expect(spy).toHaveBeenCalledWith(
+			expect.objectContaining({
+				message: 'Not implemented: navigation (except hash changes)',
+			}),
+		);
+		spy.mockRestore();
 	});
 
 	it.each(Features)(

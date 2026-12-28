@@ -1,4 +1,3 @@
-import { ns } from '../../logger';
 import type {
 	DeviceInfo,
 	Feature,
@@ -6,8 +5,9 @@ import type {
 	PlatformInfo,
 	ScreenSaver,
 	Volume,
-} from '../base';
-import { DeviceBase } from '../base';
+} from '../../../device/base';
+import { DeviceBase } from '../../../device/base';
+import { ns } from '../../../logger';
 
 const logger = ns('[DeviceBrowser]');
 
@@ -79,6 +79,10 @@ export class DeviceBrowser extends DeviceBase {
 			default:
 				return true;
 		}
+	}
+
+	public override restartApplication(): void {
+		window.location.reload();
 	}
 
 	protected onOnLine = () => {

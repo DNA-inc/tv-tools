@@ -1,5 +1,5 @@
-import { logger } from '../../logger';
-import type { Feature } from '../base';
+import type { Feature } from '../../../device/base';
+import { logger } from '../../../logger';
 import { Features } from '../mocks';
 import { DeviceBrowser } from './DeviceBrowser';
 

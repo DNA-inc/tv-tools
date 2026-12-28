@@ -1,4 +1,5 @@
 export { assignTargetId } from './controlEvent';
+export { device, resolveDevice } from './device';
 export { handlePrintableKey } from './handlePrintableKey';
 export type { PrintableKeyTarget } from './handlePrintableKey';
 export { HtmlFocusable } from './HtmlFocusable';

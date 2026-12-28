@@ -1,6 +1,6 @@
-import { BACK } from '../../control';
-import { logger } from '../../logger';
-import type { Feature } from '../base';
+import { BACK } from '../../../control';
+import type { Feature } from '../../../device/base';
+import { logger } from '../../../logger';
 import { Features } from '../mocks';
 import { DeviceWebos } from './DeviceWebos';
 import type { DeviceInfo } from './types';
@@ -128,6 +128,17 @@ describe('DeviceWebos', () => {
 		device.closeApplication();
 		// @ts-expect-error: mock
 		expect(window.PalmSystem.deactivate).toHaveBeenCalled();
+	});
+
+	it('should reload the page on restartApplication', () => {
+		const spy = jest.spyOn(console, 'error').mockImplementation(() => {});
+		device.restartApplication();
+		expect(spy).toHaveBeenCalledWith(
+			expect.objectContaining({
+				message: 'Not implemented: navigation (except hash changes)',
+			}),
+		);
+		spy.mockRestore();
 	});
 
 	it.each(Features)(

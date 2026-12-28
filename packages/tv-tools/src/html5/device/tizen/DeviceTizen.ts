@@ -1,5 +1,4 @@
-import * as Key from '../../control';
-import { ns } from '../../logger';
+import * as Key from '../../../control';
 import type {
 	DeviceInfo,
 	Feature,
@@ -9,8 +8,9 @@ import type {
 	ScreenSaver,
 	ScreenSize,
 	Volume,
-} from '../base';
-import { DeviceBase } from '../base';
+} from '../../../device/base';
+import { DeviceBase } from '../../../device/base';
+import { ns } from '../../../logger';
 import {
 	AppCommonScreenSaverState,
 	NetworkConnectionType,
@@ -177,6 +177,10 @@ export class DeviceTizen extends DeviceBase {
 		} else {
 			tizen.application.getCurrentApplication().hide();
 		}
+	}
+
+	public override restartApplication(): void {
+		window.location.reload();
 	}
 
 	public override async isSupported(feature: Feature): Promise<boolean> {
