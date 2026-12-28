@@ -1,6 +1,6 @@
-import type { FocusOptions } from '../platform/types';
+import type { FocusOptions, Focusable } from '../platform/types';
 
-export type { FocusOptions };
+export type { Focusable, FocusOptions };
 
 export type FocusFunction = (options?: FocusOptions) => void;
 

@@ -7,7 +7,17 @@ describe('Input', () => {
 	const focus = new FocusManager();
 	const div = document.createElement('div');
 	const interactable = new Interactable(focus, 'input');
-	interactable.setElement(div);
+	interactable.setFocusable({
+		focus: (options) => {
+			div.focus(options);
+		},
+		setFocusId: (id) => {
+			div.id = id;
+		},
+		setTabIndex: (index) => {
+			div.tabIndex = index;
+		},
+	});
 	const input = new Input(focus, interactable);
 	const element = document.createElement('input');
 	const rdSpy = jest.fn();

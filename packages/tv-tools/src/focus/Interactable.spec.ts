@@ -1,13 +1,10 @@
 import { BACK, ENTER, type Key } from '../control';
+import type { Focusable } from '../platform/types';
 import { FocusManager } from './FocusManager';
 import { Interactable } from './Interactable';
 
 const keyEvent = (key: Key) => ({
-	target: (() => {
-		const div = document.createElement('div');
-		div.id = 'interactable';
-		return div;
-	})(),
+	target: new EventTarget(),
 	targetId: 'interactable',
 	code: key.toKeyInformation().code,
 	keyCode: key.toKeyInformation().keyCode,
@@ -15,110 +12,82 @@ const keyEvent = (key: Key) => ({
 	stopPropagation: jest.fn(),
 });
 
-const focus = new FocusManager();
+const createFocusable = (): jest.Mocked<Focusable> => ({
+	focus: jest.fn(),
+	setFocusId: jest.fn(),
+	setTabIndex: jest.fn(),
+});
 
 describe('Interactable', () => {
-	const onPress = jest.fn();
-	const element = document.createElement('div');
-	const focusSpy = jest.spyOn(element, 'focus');
-	const addEventListener = jest.spyOn(element, 'addEventListener');
-	const removeEventListener = jest.spyOn(element, 'removeEventListener');
-	const interactable = new Interactable(focus, 'interactable', 1);
-	interactable.setOnPress(onPress);
+	const focus = new FocusManager();
+	const onPress = jest.fn(() => true);
+	let focusable: jest.Mocked<Focusable>;
+	let interactable: Interactable;
 
 	beforeEach(() => {
-		jest.clearAllMocks();
+		onPress.mockClear();
+		focusable = createFocusable();
+		interactable = new Interactable(focus, 'interactable', 1);
+		interactable.setOnPress(onPress);
+	});
+
+	afterEach(() => {
+		interactable.destroy();
 	});
 
 	describe('focus handling', () => {
-		it('should focus itself when no element', () => {
-			focus.focus('interactable');
-			expect(focusSpy).not.toHaveBeenCalled();
+		it('should wait to focus until a view is attached', () => {
+			focus.focus('interactable', { preventScroll: true });
+			expect(focusable.focus).not.toHaveBeenCalled();
+			interactable.setFocusable(focusable);
+			expect(focusable.setFocusId).toHaveBeenCalledWith('interactable');
+			expect(focusable.setTabIndex).toHaveBeenCalledWith(1);
+			expect(focusable.focus).toHaveBeenCalledWith({
+				preventScroll: true,
+			});
 		});
 
-		it('should focus the element once it is referenced', () => {
-			expect(focusSpy).not.toHaveBeenCalled();
-			interactable.setElement(element);
-			expect(element.id).toBe('interactable');
-			expect(element.tabIndex).toBe(1);
-			expect(addEventListener.mock.calls).toEqual([
-				['click', expect.any(Function)],
-				['mouseover', expect.any(Function)],
-			]);
-			expect(removeEventListener).not.toHaveBeenCalled();
-			expect(focusSpy).toHaveBeenCalled();
-		});
-
-		it('should focus the element directly when focused with element present', () => {
-			expect(focusSpy).not.toHaveBeenCalled();
+		it('should focus the view directly when it is already attached', () => {
+			interactable.setFocusable(focusable);
+			focusable.focus.mockClear();
 			focus.focus('interactable');
-			expect(focusSpy).toHaveBeenCalled();
+			expect(focusable.focus).toHaveBeenCalled();
 		});
 
 		it('should update tabIndex', () => {
+			interactable.setFocusable(focusable);
 			interactable.updateTabIndex(10);
-			expect(element.tabIndex).toBe(10);
+			expect(focusable.setTabIndex).toHaveBeenCalledWith(10);
+		});
+
+		it('should stop focusing a view after it is cleared', () => {
+			interactable.setFocusable(focusable);
+			interactable.setFocusable(null);
+			focusable.focus.mockClear();
+			focus.focus('interactable');
+			expect(focusable.focus).not.toHaveBeenCalled();
+			expect(focus.focusTrappedInContainer).toBe('interactable');
 		});
 	});
 
 	describe('enter', () => {
 		it('should call onPress when ENTER is pressed', () => {
-			expect(onPress).not.toHaveBeenCalled();
 			focus.handleKeyEvent('keydown', 'bubble', keyEvent(ENTER));
 			expect(onPress).toHaveBeenCalled();
 		});
 
 		it('should not call onPress when something else is pressed', () => {
-			expect(onPress).not.toHaveBeenCalled();
 			focus.handleKeyEvent('keydown', 'bubble', keyEvent(BACK));
 			expect(onPress).not.toHaveBeenCalled();
 		});
 	});
 
-	describe('pointer events', () => {
-		it('should call onPress on left mouse button', () => {
-			const event = new MouseEvent('click', { button: 0 });
-			element.dispatchEvent(event);
-			expect(onPress).toHaveBeenCalled();
-		});
-
-		it('should not call onPress for any other mouse button', () => {
-			element.dispatchEvent(new MouseEvent('click', { button: 1 }));
-			element.dispatchEvent(new MouseEvent('click', { button: 2 }));
-			element.dispatchEvent(new MouseEvent('click', { button: 3 }));
-			element.dispatchEvent(new MouseEvent('click', { button: 4 }));
-			expect(onPress).not.toHaveBeenCalled();
-		});
-
-		it('should focus itself on pointer move', () => {
-			element.dispatchEvent(new MouseEvent('mouseover'));
-			expect(focusSpy).toHaveBeenCalled();
-		});
-	});
-
 	describe('cleaning', () => {
-		const newElement = document.createElement('div');
-		const newRemoveEventListener = jest.spyOn(
-			newElement,
-			'removeEventListener',
-		);
-
-		it('should clear old element when new one is passed', () => {
-			interactable.setElement(newElement);
-			expect(removeEventListener.mock.calls).toEqual([
-				['click', expect.any(Function)],
-				['mouseover', expect.any(Function)],
-			]);
-		});
-
-		it('should clear listeners and focus registration on destroy', () => {
+		it('should remove its focus registration on destroy', () => {
 			const removeSpy = jest.spyOn(focus, 'removeFocusId');
 			interactable.destroy();
-			expect(removeSpy).toHaveBeenCalled();
-			expect(newRemoveEventListener.mock.calls).toEqual([
-				['click', expect.any(Function)],
-				['mouseover', expect.any(Function)],
-			]);
+			expect(removeSpy).toHaveBeenCalledWith('interactable');
+			removeSpy.mockRestore();
 		});
 	});
 });
