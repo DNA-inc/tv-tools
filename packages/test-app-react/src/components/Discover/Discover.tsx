@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { useParams } from 'react-router-dom';
-import type { RenderDataGroup } from '@salik1992/tv-tools/grid';
 import { BasicGrid } from '@salik1992/tv-tools/grid/BasicGrid';
 import { Grid } from '@salik1992/tv-tools-react/grid';
-import type { Asset } from '@salik1992/test-app-data/types';
 import type { ListDataConfiguration } from '../../data';
 import { useAssertedParams } from '../../hooks/useAssertedParams';
 import { usePagedData } from '../../hooks/usePagedData';
@@ -63,7 +61,7 @@ export const DiscoverInner = (filter: ListDataConfiguration) => {
 	);
 
 	const renderGroup = useCallback(
-		({ id, elements, offset }: RenderDataGroup<Asset>) => (
+		({ id, elements, offset }) => (
 			<div key={id} style={{ transform: `translateY(${offset}px)` }}>
 				{elements.map(({ id, item, onFocus }) => (
 					<Tile id={id} key={id} asset={item} onFocus={onFocus} />

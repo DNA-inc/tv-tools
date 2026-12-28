@@ -15,6 +15,7 @@ import type {
 	RenderDataElement,
 } from '@salik1992/tv-tools/list';
 import { FocusContext, useFocusContainer } from '../focus';
+import { type WithDomFocus, withDomFocus } from '../utils/domFocus';
 import { useThrottledCallback } from '../utils/useThrottledCallback';
 
 /**
@@ -39,7 +40,7 @@ export const List = <T, Configuration extends Record<string, unknown>>({
 	/* The configuration of the list. */
 	configuration: Omit<ListSetup<T, Configuration>, 'id'>;
 	/* The function that renders each element. */
-	renderItem: (element: RenderDataElement<T>) => ReactNode;
+	renderItem: (element: WithDomFocus<RenderDataElement<T>>) => ReactNode;
 	/* The data to render in the list. */
 	data: T[];
 	/* Orientation of the list that will change control keys. Default: horizontal */
@@ -182,7 +183,9 @@ export const List = <T, Configuration extends Record<string, unknown>>({
 						transform: `translate${orientation === 'horizontal' ? 'X' : 'Y'}(-${renderData.baseOffset}px)`,
 					}}
 				>
-					{renderData.elements.map(renderItem)}
+					{renderData.elements.map((element) =>
+						renderItem(withDomFocus(element)),
+					)}
 				</div>
 				{renderData.previousArrow && (
 					<div
