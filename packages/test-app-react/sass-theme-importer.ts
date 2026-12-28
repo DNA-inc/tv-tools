@@ -5,9 +5,12 @@ import {
 	type TokenValue,
 	scssTokenBindings,
 	tokens,
-} from './src/components/Theme/tokens';
+} from './src/components/Theme/tokens.ts';
 
-const COMPONENTS_DIR = path.resolve(__dirname, 'src/components');
+const COMPONENTS_DIR = path.resolve(
+	path.dirname(fileURLToPath(import.meta.url)),
+	'src/components',
+);
 const VIRTUAL_QUERY = 'tv-tools-theme-tokens';
 
 const bindingFromResolvedPath = (

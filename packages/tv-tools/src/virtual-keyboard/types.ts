@@ -33,8 +33,7 @@ export type Action<Layouts extends string> =
  * List of all actions.
  */
 export type InternalAction<Layouts extends string> =
-	| Action<Layouts>
-	| ReturnType<typeof add>;
+	Action<Layouts> | ReturnType<typeof add>;
 
 /**
  * Key object type.

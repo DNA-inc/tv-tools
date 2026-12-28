@@ -73,15 +73,6 @@ const TileWithoutImage = ({ asset }: { asset?: Asset }) => {
 	);
 };
 
-const getTile = (asset?: Asset) => {
-	if (asset && (isGenre(asset) || isShowAll(asset))) {
-		return TileWithoutImage;
-	} else if (asset && isPerson(asset)) {
-		return PersonTile;
-	}
-	return TileWithImage;
-};
-
 export const Tile = ({
 	asset,
 	id,
@@ -125,8 +116,6 @@ export const Tile = ({
 		return true;
 	}, [navigate, asset]);
 
-	const TileComponent = getTile(asset);
-
 	return (
 		<Interactable
 			className={`${css.wrap} ${css[asset?.type ?? ''] ?? ''}`}
@@ -135,8 +124,13 @@ export const Tile = ({
 			onPress={onPress}
 			onFocus={onFocus}
 		>
-			{/* @ts-expect-error: asset mapping */}
-			{<TileComponent asset={asset} />}
+			{asset && (isGenre(asset) || isShowAll(asset)) ? (
+				<TileWithoutImage asset={asset} />
+			) : asset && isPerson(asset) ? (
+				<PersonTile asset={asset} />
+			) : (
+				<TileWithImage asset={asset} />
+			)}
 		</Interactable>
 	);
 };
