@@ -1,9 +1,14 @@
+import type { FocusOptions } from '../platform/types';
+
+export type { FocusOptions };
+
 export type FocusFunction = (options?: FocusOptions) => void;
 
 export type FocusWithinListener = (id: string) => void;
 
 export type ControlEvent = {
 	target: EventTarget;
+	targetId: string;
 	keyCode?: number;
 	code?: string;
 	preventDefault: () => void;

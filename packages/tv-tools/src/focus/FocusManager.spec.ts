@@ -8,6 +8,7 @@ const mockEvent = (targetId: string): ControlEvent => ({
 		el.id = targetId;
 		return el;
 	})(),
+	targetId,
 	preventDefault: jest.fn(),
 	stopPropagation: jest.fn(),
 });

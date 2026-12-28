@@ -6,6 +6,7 @@ import type {
 	ControlPhase,
 	ControlType,
 	FocusFunction,
+	FocusOptions,
 	FocusWithinListener,
 } from './types';
 

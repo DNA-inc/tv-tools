@@ -75,6 +75,7 @@ describe('Input', () => {
 		focus.handleKeyEvent('keydown', 'bubble', {
 			code: 'Enter',
 			target: div,
+			targetId: div.id,
 			preventDefault: jest.fn(),
 			stopPropagation: jest.fn(),
 		});

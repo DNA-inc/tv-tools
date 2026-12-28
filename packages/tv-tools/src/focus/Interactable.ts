@@ -1,6 +1,6 @@
 import { ENTER } from '../control';
 import type { FocusManager } from './FocusManager';
-import type { ControlEvent } from './types';
+import type { ControlEvent, FocusOptions } from './types';
 
 /**
  * The behavior class for the end component that displays focus visually.

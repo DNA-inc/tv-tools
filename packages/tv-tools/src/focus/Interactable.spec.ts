@@ -8,6 +8,7 @@ const keyEvent = (key: Key) => ({
 		div.id = 'interactable';
 		return div;
 	})(),
+	targetId: 'interactable',
 	code: key.toKeyboardEvent('keydown').code,
 	keyCode: key.toKeyboardEvent('keydown').keyCode,
 	preventDefault: jest.fn(),

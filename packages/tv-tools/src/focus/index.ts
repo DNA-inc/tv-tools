@@ -8,4 +8,5 @@ export type {
 	ControlEvent,
 	ControlType,
 	ControlPhase,
+	FocusOptions,
 } from './types';
