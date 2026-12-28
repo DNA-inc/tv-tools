@@ -4,10 +4,9 @@ import type { Performance } from '../utils/Performance';
 
 export interface RenderDataElementBase<T> {
 	/**
-	 * ID to be passed as `id` attribute to HTMLElement. This is required
-	 * to recognize the current focused element in order to know where to
-	 * navigate in the container. It will also be used by focus management to
-	 * simplify debugging.
+	 * ID of the rendered element. This is required to recognize the current
+	 * focused element in order to know where to navigate in the container.
+	 * It will also be used by focus management to simplify debugging.
 	 */
 	id: string;
 	/**
@@ -25,9 +24,9 @@ export interface RenderDataElementBase<T> {
 	 */
 	item: T | undefined;
 	/**
-	 * Listener for the element for when it gains a focus.
+	 * Called with the id of the element that gained focus.
 	 */
-	onFocus: <T extends { target: null | EventTarget }>(event: T) => void;
+	onFocus: (targetId: string) => void;
 }
 
 export interface RenderDataBase {

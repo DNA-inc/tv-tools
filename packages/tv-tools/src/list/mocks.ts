@@ -25,7 +25,6 @@ export const assertRenderData = (
 				break;
 			case 'baseOffset':
 				if (assertion.baseOffset !== renderData.baseOffset) {
-					console.log('throwing');
 					throw new Error(
 						`Expected baseOffset to be ${assertion.baseOffset} but got ${renderData.baseOffset}`,
 					);
@@ -63,12 +62,6 @@ export const assertRenderData = (
 							assertion.dataIndices[i] !==
 							renderData.elements[i].dataIndex
 						) {
-							console.log(
-								assertion.dataIndices,
-								renderData.elements.map(
-									({ dataIndex }) => dataIndex,
-								),
-							);
 							throw new Error(
 								`Expected dataIndex ${assertion.dataIndices[i]} at index ${i} but got ${renderData.elements[i].dataIndex}`,
 							);

@@ -1,22 +1,22 @@
 {
-    "name": "@salik1992/tv-tools",
-    "private": true,
-    "version": "0.0.0",
-    "exports": {
-        "./*": "./dist/*/index.js",
-        "./grid/*": "./dist/grid/*.js",
-        "./input/*": "./dist/input/*.js",
-        "./list/*": "./dist/list/*.js",
-        "./utils/*": "./dist/utils/*.js"
-    },
-    "scripts": {
-        "build": "tsc",
-        "watch": "tsc --watch",
-        "lintcheck": "eslint ./src",
-        "test": "jest",
-        "typecheck": "tsc --noEmit"
-    },
-    "author": "Vit Salomon (salik1992)",
-    "license": "MIT",
-    "description": "Main core TV Tools"
+	"name": "@salik1992/tv-tools",
+	"private": true,
+	"version": "0.0.0",
+	"exports": {
+		"./*": "./dist/*/index.js",
+		"./grid/*": "./dist/grid/*.js",
+		"./input/*": "./dist/input/*.js",
+		"./list/*": "./dist/list/*.js",
+		"./utils/*": "./dist/utils/*.js"
+	},
+	"scripts": {
+		"build": "tsc -p tsconfig.json && tsc -p tsconfig.html5.json",
+		"watch": "tsc -p tsconfig.json --watch --preserveWatchOutput & tsc -p tsconfig.html5.json --watch --preserveWatchOutput",
+		"lintcheck": "eslint ./src",
+		"test": "jest",
+		"typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.html5.json --noEmit"
+	},
+	"author": "Vit Salomon (salik1992)",
+	"license": "MIT",
+	"description": "Main core TV Tools"
 }

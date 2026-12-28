@@ -4,11 +4,7 @@ import { FocusManager } from './FocusManager';
 import type { ControlEvent } from './types';
 
 const mockEvent = (targetId: string): ControlEvent => ({
-	target: (() => {
-		const el = document.createElement('div');
-		el.id = targetId;
-		return el;
-	})(),
+	target: new EventTarget(),
 	targetId,
 	preventDefault: jest.fn(),
 	stopPropagation: jest.fn(),

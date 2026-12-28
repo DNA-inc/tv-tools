@@ -1,4 +1,5 @@
 import { ns } from '../logger';
+import { schedule } from '../platform/Runtime';
 
 const logger = ns('EventListener');
 
@@ -91,13 +92,13 @@ export class EventListener<
 			return;
 		}
 		listeners.forEach((listener) => {
-			setTimeout(() => {
+			schedule(() => {
 				try {
 					listener(payload);
 				} catch (e) {
 					logger.error(e);
 				}
-			}, 0);
+			});
 		});
 	}
 }

@@ -18,6 +18,12 @@ export interface Runtime {
 }
 
 /**
+ * TypeScript ships `queueMicrotask` in the DOM lib only.
+ * It is a language API on Node and in browsers.
+ */
+declare function queueMicrotask(callback: () => void): void;
+
+/**
  * Runtime used until {@link configureRuntime} installs a platform.
  * `schedule` uses `queueMicrotask`.
  */
