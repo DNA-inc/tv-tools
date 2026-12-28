@@ -173,18 +173,20 @@ export const Grid = <T, Configuration extends Record<string, unknown>>({
 		{ throttledReturn: true, limitMs: throttleMs },
 	);
 
-	// Attaching movement functions to key listeners
-	if (orientation === 'horizontal') {
-		useOnLeft(backwardJump, [backwardJump], { ignoreRtl });
-		useOnRight(forwardJump, [forwardJump], { ignoreRtl });
-		useOnUp(backward);
-		useOnDown(forward);
-	} else {
-		useOnUp(backwardJump);
-		useOnDown(forwardJump);
-		useOnLeft(backward, [backward], { ignoreRtl });
-		useOnRight(forward, [forward], { ignoreRtl });
-	}
+	// Hooks must run on every render. Orientation only chooses the listener.
+	const horizontal = orientation === 'horizontal';
+	useOnLeft(
+		horizontal ? backwardJump : backward,
+		[horizontal ? backwardJump : backward],
+		{ ignoreRtl },
+	);
+	useOnRight(
+		horizontal ? forwardJump : forward,
+		[horizontal ? forwardJump : forward],
+		{ ignoreRtl },
+	);
+	useOnUp(horizontal ? backward : backwardJump);
+	useOnDown(horizontal ? forward : forwardJump);
 
 	useOnBack(() => {
 		if (

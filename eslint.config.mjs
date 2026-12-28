@@ -1,6 +1,6 @@
+import eslintReact from '@eslint-react/eslint-plugin';
 import pluginJs from '@eslint/js';
 import prettier from 'eslint-plugin-prettier/recommended';
-import pluginReact from 'eslint-plugin-react';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
@@ -10,15 +10,9 @@ export default [
 	{ languageOptions: { globals: globals.browser } },
 	pluginJs.configs.recommended,
 	...tseslint.configs.recommended,
-	pluginReact.configs.flat.recommended,
-	pluginReact.configs.flat['jsx-runtime'],
+	eslintReact.configs['recommended-typescript'],
 	prettier,
 	{
-		settings: {
-			react: {
-				version: 'detect',
-			},
-		},
 		rules: {
 			'@typescript-eslint/explicit-member-accessibility': 'error',
 			'@typescript-eslint/consistent-type-imports': [

@@ -1,22 +1,22 @@
 {
-    "name": "@salik1992/test-app-data-tmdb",
-    "private": true,
-    "version": "0.0.0",
-    "exports": {
-        ".":  "./dist/index.js"
-    },
-    "scripts": {
-        "build": "tsc",
-        "watch": "tsc --watch",
-        "lintcheck": "eslint ./src",
-        "test": "jest",
-        "typecheck": "tsc --noEmit"
-    },
-    "dependencies": {
-        "@salik1992/test-app-data": "*",
-        "@salik1992/tv-tools": "*"
-    },
-    "author": "Vit Salomon (salik1992)",
-    "license": "MIT",
-    "description": "TMDB API that conforms to general data provider"
+	"name": "@salik1992/test-app-data-tmdb",
+	"private": true,
+	"version": "0.0.0",
+	"exports": {
+		".": "./dist/index.js"
+	},
+	"scripts": {
+		"build": "tsc",
+		"watch": "tsc --watch",
+		"lintcheck": "eslint ./src",
+		"test": "jest",
+		"typecheck": "tsc --noEmit"
+	},
+	"dependencies": {
+		"@salik1992/test-app-data": "*",
+		"@salik1992/tv-tools": "*"
+	},
+	"author": "Vit Salomon (salik1992)",
+	"license": "MIT",
+	"description": "TMDB API that conforms to general data provider"
 }

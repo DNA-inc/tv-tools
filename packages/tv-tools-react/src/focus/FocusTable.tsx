@@ -5,6 +5,7 @@ import {
 	type PropsWithChildren,
 	type ReactNode,
 	createContext,
+	createElement,
 	useCallback,
 	useContext,
 	useEffect,
@@ -60,7 +61,7 @@ const FocusTd = ({
 
 	return (
 		<FocusContext.Provider value={focusContextValue}>
-			<TdComponent {...props}>{children}</TdComponent>
+			{createElement(TdComponent, props, children)}
 		</FocusContext.Provider>
 	);
 };
@@ -80,7 +81,7 @@ const FocusTr = (props: PropsWithChildren<unknown>) => {
 		container?.addRow();
 	});
 
-	return <TrComponent {...props} />;
+	return createElement(TrComponent, props);
 };
 
 export type FocusTableRenderComponents<

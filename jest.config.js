@@ -1,8 +1,24 @@
 const transform = {
-	'^.+.[tj]sx?$': [
-		'ts-jest',
+	'^.+\\.[tj]sx?$': [
+		'@swc/jest',
 		{
-			tsconfig: './tsconfig.jest.json',
+			sourceMaps: 'inline',
+			module: {
+				type: 'commonjs',
+			},
+			jsc: {
+				target: 'es2022',
+				parser: {
+					syntax: 'typescript',
+					tsx: true,
+				},
+				transform: {
+					useDefineForClassFields: true,
+					react: {
+						runtime: 'automatic',
+					},
+				},
+			},
 		},
 	],
 };
@@ -46,6 +62,8 @@ export default {
 				'<rootDir>/packages/tv-tools/src/html5/**/*.spec.ts',
 				'<rootDir>/packages/tv-tools-react/**/*.spec.ts',
 				'<rootDir>/packages/tv-tools-react/**/*.spec.tsx',
+				'<rootDir>/packages/test-app-react/**/*.spec.ts',
+				'<rootDir>/packages/test-app-react/**/*.spec.tsx',
 				...html5AdapterSpecs,
 			],
 			transform,

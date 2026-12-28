@@ -3,13 +3,7 @@ import type { ImageType } from './images';
 export type Id = string;
 
 export type AssetType =
-	| 'movie'
-	| 'series'
-	| 'season'
-	| 'episode'
-	| 'person'
-	| 'genre'
-	| 'show-all';
+	'movie' | 'series' | 'season' | 'episode' | 'person' | 'genre' | 'show-all';
 
 export type Country = {
 	iso_3166_1: string;

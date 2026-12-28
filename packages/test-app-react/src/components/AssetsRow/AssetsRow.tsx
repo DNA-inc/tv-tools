@@ -1,6 +1,9 @@
 import { type FocusEvent, useCallback, useMemo, useState } from 'react';
+import type { RenderDataElement } from '@salik1992/tv-tools/list';
 import { BasicList } from '@salik1992/tv-tools/list/BasicList';
 import { List } from '@salik1992/tv-tools-react/list';
+import type { WithDomFocus } from '@salik1992/tv-tools-react/utils/domFocus';
+import type { Asset } from '@salik1992/test-app-data/types';
 import { type ListDataConfiguration } from '../../data';
 import { usePagedData } from '../../hooks/usePagedData';
 import { AssetsRowDetail } from '../AssetsRowDetail';
@@ -61,7 +64,12 @@ export const AssetsRow = ({
 	);
 
 	const renderElement = useCallback(
-		({ id, item, offset, onFocus }) => (
+		({
+			id,
+			item,
+			offset,
+			onFocus,
+		}: WithDomFocus<RenderDataElement<Asset>>) => (
 			<Tile
 				id={id}
 				key={id}

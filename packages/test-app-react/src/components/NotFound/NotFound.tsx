@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Button } from '../Button';
 import { Screen } from '../Screen';
 import { ScreenCentered } from '../ScreenCentered';
+import { useNavigate } from '../SimpleRouter';
 import { H1 } from '../Typography';
 
 export const NotFound = () => {

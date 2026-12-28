@@ -1,5 +1,4 @@
 import { type ComponentProps, type FocusEvent, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Interactable } from '@salik1992/tv-tools-react/focus';
 import { isGenre, isPerson, isShowAll } from '@salik1992/test-app-data/guards';
 import type {
@@ -9,6 +8,7 @@ import type {
 } from '@salik1992/test-app-data/types';
 import { useDataProvider } from '../../data';
 import { Image } from '../Image';
+import { useNavigate } from '../SimpleRouter';
 import { COLUMN, P, ROW } from '../Typography';
 import * as css from './Tile.module.scss';
 
@@ -73,15 +73,6 @@ const TileWithoutImage = ({ asset }: { asset?: Asset }) => {
 	);
 };
 
-const getTile = (asset?: Asset) => {
-	if (asset && (isGenre(asset) || isShowAll(asset))) {
-		return TileWithoutImage;
-	} else if (asset && isPerson(asset)) {
-		return PersonTile;
-	}
-	return TileWithImage;
-};
-
 export const Tile = ({
 	asset,
 	id,
@@ -125,8 +116,6 @@ export const Tile = ({
 		return true;
 	}, [navigate, asset]);
 
-	const TileComponent = getTile(asset);
-
 	return (
 		<Interactable
 			className={`${css.wrap} ${css[asset?.type ?? ''] ?? ''}`}
@@ -135,8 +124,13 @@ export const Tile = ({
 			onPress={onPress}
 			onFocus={onFocus}
 		>
-			{/* @ts-expect-error: asset mapping */}
-			{<TileComponent asset={asset} />}
+			{asset && (isGenre(asset) || isShowAll(asset)) ? (
+				<TileWithoutImage asset={asset} />
+			) : asset && isPerson(asset) ? (
+				<PersonTile asset={asset} />
+			) : (
+				<TileWithImage asset={asset} />
+			)}
 		</Interactable>
 	);
 };

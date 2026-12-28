@@ -53,15 +53,15 @@ The demo loads catalog data from [The Movie Database (TMDB)](https://www.themovi
 
 1. Copy the env template:
 
-   ```bash
-   cp packages/test-app-react/.env.template packages/test-app-react/.env
-   ```
+    ```bash
+    cp packages/test-app-react/.env.template packages/test-app-react/.env
+    ```
 
 2. Edit `packages/test-app-react/.env` and set:
 
-   ```bash
-   TMDB_ACCESS_TOKEN=<your-tmdb-access-token>
-   ```
+    ```bash
+    TMDB_ACCESS_TOKEN=<your-tmdb-access-token>
+    ```
 
 ### Run the dev server
 
@@ -101,18 +101,19 @@ npm run test:coverage
 From the repository root:
 
 - **Lint:** `npm run lintcheck`
+- **Format:** `npm run formatcheck`
 - **Typecheck all workspaces:** `npm run typecheck`
 
 Individual workspaces also expose `lintcheck`, `test`, and `typecheck` where applicable; run them with `npm run <script> -w <workspace-name>`.
 
 ## Package overview
 
-| Package | Role |
-|--------|------|
-| `tv-tools` | Core TV/navigation library (VanillaTS). |
-| `tv-tools-react` | React bindings for `tv-tools`. |
-| `test-app-data` | Shared data types and provider abstraction for test apps. |
-| `test-app-data-tmdb` | TMDB implementation of that data layer. |
-| `test-app-react` | Demo OTT-style app (webpack + dev server). |
+| Package              | Role                                                      |
+| -------------------- | --------------------------------------------------------- |
+| `tv-tools`           | Core TV/navigation library (VanillaTS).                   |
+| `tv-tools-react`     | React bindings for `tv-tools`.                            |
+| `test-app-data`      | Shared data types and provider abstraction for test apps. |
+| `test-app-data-tmdb` | TMDB implementation of that data layer.                   |
+| `test-app-react`     | Demo OTT-style app (webpack + dev server).                |
 
 Further background is in the [project README](README.md) and the [wiki](https://github.com/DNA-inc/tv-tools/wiki).

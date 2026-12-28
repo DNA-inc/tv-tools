@@ -1,5 +1,4 @@
 import { type PropsWithChildren, useCallback, useState } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
 import { device } from '@salik1992/tv-tools/html5';
 import {
 	FocusContext,
@@ -10,6 +9,7 @@ import { useMenuItems } from '../../hooks/useMenuItems';
 import { getCurrentPath } from '../../utils/getCurrentPath';
 import { menuItemToPath } from '../../utils/menuItemToPath';
 import { Menu } from '../Menu';
+import { Outlet, useNavigate } from '../SimpleRouter';
 import * as css from './Screen.module.scss';
 
 const MENU = 'menu';
@@ -68,7 +68,6 @@ export const Screen = ({
 			}
 			return closeMenu();
 		} else if (backNavigation && !withMenu) {
-			// @ts-expect-error: backNavigation is either a string or a number
 			navigate(backNavigation);
 			return true;
 		}

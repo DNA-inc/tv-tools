@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Interactable, VerticalFocus } from '@salik1992/tv-tools-react/focus';
 import { useMenuItems } from '../../hooks/useMenuItems';
 import { getCurrentPath } from '../../utils/getCurrentPath';
 import { menuItemToPath } from '../../utils/menuItemToPath';
+import { useNavigate } from '../SimpleRouter';
 import { COLUMN, H1 } from '../Typography';
 import * as css from './Menu.module.scss';
 

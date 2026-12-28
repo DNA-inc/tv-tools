@@ -2,7 +2,7 @@ import dotenv from 'dotenv';
 import HtmlWebpackPlugin from 'html-webpack-plugin';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import webpack from 'webpack';
-import { themeImporter } from './sass-theme-importer';
+import { themeImporter } from './sass-theme-importer.ts';
 
 dotenv.config({ path: './.env' });
 
@@ -38,6 +38,10 @@ const config: webpack.Configuration = {
 					babelLoader,
 					{
 						loader: 'ts-loader',
+						options: {
+							// Root `typescript` is the TypeScript 6 API for typescript-eslint.
+							compiler: '@typescript/native',
+						},
 					},
 				],
 			},
