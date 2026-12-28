@@ -1,4 +1,5 @@
 # Test App React
+
 This application was based on React + TypeScript + Vite template.
 
 To run the app, please make sure that all dependencies are built and then you

@@ -5,7 +5,8 @@
 @use '../Typography/utils' as utils;
 @use './variables' as vars;
 
-.image, .colorbox {
+.image,
+.colorbox {
 	background-size: cover;
 	background-position: center center;
 	width: vars.$image-width;

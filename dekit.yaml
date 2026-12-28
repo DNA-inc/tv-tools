@@ -28,6 +28,9 @@ tasks:
     lintcheck:
         cmd: npm run lintcheck
         type: job
+    formatcheck:
+        cmd: npm run formatcheck
+        type: job
     test:
         cmd: npm run test
         type: job
