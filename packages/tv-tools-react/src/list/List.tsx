@@ -7,7 +7,7 @@ import {
 	useMemo,
 	useState,
 } from 'react';
-import type { ControlEvent } from '@salik1992/tv-tools/focus';
+import type { ControlEvent, ControlListener } from '@salik1992/tv-tools/focus';
 import type {
 	ListImplementation,
 	ListSetup,
@@ -16,6 +16,8 @@ import type {
 } from '@salik1992/tv-tools/list';
 import { FocusContext, useFocusContainer } from '../focus';
 import { useThrottledCallback } from '../utils/useThrottledCallback';
+
+const ignoreKey: ControlListener = () => false;
 
 /**
  * List component.
@@ -116,14 +118,20 @@ export const List = <T, Configuration extends Record<string, unknown>>({
 		{ throttledReturn: true, limitMs: throttleMs },
 	);
 
-	// Attaching movement functions to key listeners
-	if (orientation === 'horizontal') {
-		useOnLeft(backward, [backward], { ignoreRtl });
-		useOnRight(forward, [forward], { ignoreRtl });
-	} else {
-		useOnUp(backward);
-		useOnDown(forward);
-	}
+	// Hooks must run on every render. The unused axis ignores the key.
+	const horizontal = orientation === 'horizontal';
+	useOnLeft(
+		horizontal ? backward : ignoreKey,
+		[horizontal ? backward : ignoreKey],
+		{ ignoreRtl },
+	);
+	useOnRight(
+		horizontal ? forward : ignoreKey,
+		[horizontal ? forward : ignoreKey],
+		{ ignoreRtl },
+	);
+	useOnUp(horizontal ? ignoreKey : backward);
+	useOnDown(horizontal ? ignoreKey : forward);
 
 	// Scrolling the wheel with pointer wheel.
 	const onWheel = useThrottledCallback(
