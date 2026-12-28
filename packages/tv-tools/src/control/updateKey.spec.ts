@@ -6,7 +6,7 @@ describe('updateKey', () => {
 	it('should throw if something else than Key is passed', () => {
 		const invalidKey = {
 			is: () => false,
-			toKeyboardEvent: () => new KeyboardEvent('keydown'),
+			toKeyInformation: () => ({ keyCode: 13, code: 'Enter' }),
 		} satisfies Key;
 		expect(() => updateKey(invalidKey, {})).toThrow();
 	});

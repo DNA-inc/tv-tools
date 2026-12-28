@@ -35,7 +35,7 @@ export class KeyInternal implements Key {
 	 * @returns true if the Key is the one from the event.
 	 * @example
 	 * ```typescript
-	 * const onKeyDown = (event: KeyboardEvent) => {
+	 * const onKeyDown = (event: { keyCode?: number; code?: string }) => {
 	 *     if (LEFT.is(event)) {
 	 *         moveFocus(-1)
 	 *     } else if (RIGHT.is(event)) {
@@ -64,25 +64,18 @@ export class KeyInternal implements Key {
 	}
 
 	/**
-	 * Converts the Key to a KeyboardEvent.
-	 * Mostly only for testing purposes.
-	 * @param type - type of the event (keydown, keyup)
-	 * @param options - optional changes to the event
+	 * The key code and code string this key matches.
+	 * @param options - optional changes to the returned information
 	 * - rtl - use rtlKeyCodes and rtlCodes, if defined
-	 * @returns KeyboardEvent to use for dispatchEvent
 	 */
-	public toKeyboardEvent(
-		type: KeyboardEvent['type'],
-		{ rtl = false }: { rtl?: boolean } = {},
-	): KeyboardEvent {
-		return new KeyboardEvent(type, {
+	public toKeyInformation({ rtl = false }: { rtl?: boolean } = {}) {
+		return {
 			code: rtl && this.rtlCodes ? this.rtlCodes[0] : this.codes[0],
 			keyCode:
 				rtl && this.rtlKeyCodes
 					? this.rtlKeyCodes[0]
 					: this.keyCodes[0],
-			bubbles: true,
-		});
+		};
 	}
 
 	/**

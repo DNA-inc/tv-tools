@@ -1,4 +1,5 @@
 import { BACK, INPUT_DONE, updateKey } from '../../control';
+import { toKeyboardEvent } from '../../html5/keyEvent';
 import { ns } from '../../logger';
 import { noop } from '../../utils/noop';
 import type {
@@ -226,7 +227,7 @@ export class DeviceWebos extends DeviceBase {
 			document.activeElement?.tagName === 'INPUT'
 		) {
 			(document.activeElement as HTMLInputElement).dispatchEvent(
-				INPUT_DONE.toKeyboardEvent('keyup'),
+				toKeyboardEvent(INPUT_DONE, 'keyup'),
 			);
 		}
 	};

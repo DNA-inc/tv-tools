@@ -9,8 +9,8 @@ const keyEvent = (key: Key) => ({
 		return div;
 	})(),
 	targetId: 'interactable',
-	code: key.toKeyboardEvent('keydown').code,
-	keyCode: key.toKeyboardEvent('keydown').keyCode,
+	code: key.toKeyInformation().code,
+	keyCode: key.toKeyInformation().keyCode,
 	preventDefault: jest.fn(),
 	stopPropagation: jest.fn(),
 });

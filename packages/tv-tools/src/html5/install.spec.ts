@@ -21,6 +21,8 @@ describe('installHtmlRuntime', () => {
 		expect(isRtl()).toBe(true);
 		document.documentElement.dir = 'ltr';
 		expect(isRtl()).toBe(false);
+		document.documentElement.dir = '';
+		expect(isRtl()).toBe(false);
 	});
 
 	it('should read the active element id', () => {

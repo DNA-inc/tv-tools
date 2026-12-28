@@ -61,9 +61,7 @@ describe('FocusContainer', () => {
 	});
 
 	it('should keep track of last focused child when it was focused from the outside', () => {
-		focus.handleFocusEvent({
-			target: { id: children[1].id },
-		} as unknown as FocusEvent);
+		focus.handleFocus(children[1].id);
 		focus.focus('container');
 		expect(children[1].onFocus).toHaveBeenCalled();
 	});

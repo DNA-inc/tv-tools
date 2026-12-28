@@ -11,9 +11,9 @@ describe('Control Utils', () => {
 		it.each(toKeys(Keys))(
 			'should return whether %s isDirectional',
 			(key) => {
-				expect(
-					isDirectional(Keys[key].toKeyboardEvent('keydown')),
-				).toBe(DIRECTIONAL_KEYS.includes(key));
+				expect(isDirectional(Keys[key].toKeyInformation())).toBe(
+					DIRECTIONAL_KEYS.includes(key),
+				);
 			},
 		);
 	});
@@ -22,7 +22,7 @@ describe('Control Utils', () => {
 		it.each(toKeys(Keys))(
 			'should return whether %s isHorizontal',
 			(key) => {
-				expect(isHorizontal(Keys[key].toKeyboardEvent('keydown'))).toBe(
+				expect(isHorizontal(Keys[key].toKeyInformation())).toBe(
 					HORIZONTAL_KEYS.includes(key),
 				);
 			},
@@ -31,7 +31,7 @@ describe('Control Utils', () => {
 
 	describe('isVertical', () => {
 		it.each(toKeys(Keys))('should return whether %s isVertical', (key) => {
-			expect(isVertical(Keys[key].toKeyboardEvent('keydown'))).toBe(
+			expect(isVertical(Keys[key].toKeyInformation())).toBe(
 				VERTICAL_KEYS.includes(key),
 			);
 		});
