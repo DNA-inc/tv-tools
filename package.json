@@ -15,7 +15,7 @@
 		"lintfix": "npm run lintcheck --workspaces -- --fix",
 		"test": "jest",
 		"test:coverage": "jest --coverage",
-		"typecheck": "npm run typecheck --workspaces"
+		"typecheck": "npm run build -w @salik1992/tv-tools && npm run build -w @salik1992/test-app-data && npm run build -w @salik1992/tv-tools-react && npm run build -w @salik1992/test-app-data-tmdb && npm run typecheck --workspaces"
 	},
 	"author": "Vit Salomon (salik1992)",
 	"license": "mixed",
