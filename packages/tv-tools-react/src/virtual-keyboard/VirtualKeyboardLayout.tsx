@@ -1,7 +1,6 @@
 import {
 	type CSSProperties,
 	type ComponentType,
-	type KeyboardEvent,
 	type PropsWithChildren,
 	type RefObject,
 	useCallback,
@@ -73,25 +72,37 @@ export const VirtualKeyboardLayout = ({
 	useBindListener('removeChar', keyboard, onRemoveChar);
 	useBindListener('done', keyboard, onDone);
 
-	// Passtrough keydown event from HW keyboard typing
+	// Passtrough keydown event from HW keyboard typing.
+	// Focus events are the original platform event with targetId added,
+	// so a React keyboard event still carries nativeEvent.
 	const onKeyDown = useCallback(
-		(event: KeyboardEvent) => {
-			keyboard.onKeyDown(event.nativeEvent);
+		(event: ControlEvent) => {
+			if (
+				'nativeEvent' in event &&
+				event.nativeEvent instanceof KeyboardEvent
+			) {
+				return keyboard.onKeyDown(event.nativeEvent);
+			}
+			return false;
 		},
 		[keyboard],
 	);
 	useEffect(() => {
-		const params = [
+		focusManager.addEventListener(
 			container.id,
-			onKeyDown as (event: ControlEvent) => boolean,
+			onKeyDown,
 			'keydown',
 			'bubble',
-		] as const;
-		focusManager.addEventListener(...params);
+		);
 		return () => {
-			focusManager.removeEventListener(...params);
+			focusManager.removeEventListener(
+				container.id,
+				onKeyDown,
+				'keydown',
+				'bubble',
+			);
 		};
-	}, [onKeyDown]);
+	}, [container.id, focusManager, onKeyDown]);
 
 	// Assign input to keyboard
 	useEffect(() => {

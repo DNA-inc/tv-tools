@@ -2,6 +2,7 @@ import type { ComponentProps, FocusEvent, KeyboardEvent } from 'react';
 import { useCallback, useMemo } from 'react';
 import { isDirectional } from '@salik1992/tv-tools/control';
 import { FocusManager } from '@salik1992/tv-tools/focus';
+import { assignTargetId } from '@salik1992/tv-tools/html5';
 import { noop } from '@salik1992/tv-tools/utils/noop';
 import { FocusContext } from './context';
 
@@ -39,7 +40,11 @@ export const FocusProvider = ({
 
 	const keyDownCapture = useCallback(
 		(event: KeyboardEvent<HTMLDivElement>) => {
-			focusManager.handleKeyEvent('keydown', 'capture', event);
+			focusManager.handleKeyEvent(
+				'keydown',
+				'capture',
+				assignTargetId(event),
+			);
 			onOuterKeyDownCapture?.(event);
 		},
 		[focusManager, onOuterKeyDownCapture],
@@ -47,7 +52,11 @@ export const FocusProvider = ({
 
 	const keyDownBubble = useCallback(
 		(event: KeyboardEvent<HTMLDivElement>) => {
-			focusManager.handleKeyEvent('keydown', 'bubble', event);
+			focusManager.handleKeyEvent(
+				'keydown',
+				'bubble',
+				assignTargetId(event),
+			);
 			if (
 				alwaysPreventNavigationalEvents &&
 				isDirectional(event) &&
@@ -64,7 +73,11 @@ export const FocusProvider = ({
 
 	const keyUpCapture = useCallback(
 		(event: KeyboardEvent<HTMLDivElement>) => {
-			focusManager.handleKeyEvent('keyup', 'capture', event);
+			focusManager.handleKeyEvent(
+				'keyup',
+				'capture',
+				assignTargetId(event),
+			);
 			onOuterKeyUpCapture?.(event);
 		},
 		[focusManager, onOuterKeyUpCapture],
@@ -72,7 +85,11 @@ export const FocusProvider = ({
 
 	const keyUpBubble = useCallback(
 		(event: KeyboardEvent<HTMLDivElement>) => {
-			focusManager.handleKeyEvent('keyup', 'bubble', event);
+			focusManager.handleKeyEvent(
+				'keyup',
+				'bubble',
+				assignTargetId(event),
+			);
 			if (
 				alwaysPreventNavigationalEvents &&
 				isDirectional(event) &&

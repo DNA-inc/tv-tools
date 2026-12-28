@@ -46,7 +46,10 @@ describe('FocusProvider', () => {
 			1,
 			'keydown',
 			'capture',
-			expect.objectContaining({ code: NAVIGATIONAL_CODE }),
+			expect.objectContaining({
+				code: NAVIGATIONAL_CODE,
+				targetId: 'focusRoot',
+			}),
 		);
 		expect(spy).toHaveBeenNthCalledWith(
 			2,

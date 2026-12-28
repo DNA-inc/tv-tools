@@ -9,11 +9,7 @@ import {
 	RIGHT,
 	UP,
 } from '@salik1992/tv-tools/control';
-import {
-	type ControlEvent,
-	FocusContainer,
-	FocusManager,
-} from '@salik1992/tv-tools/focus';
+import { FocusContainer, FocusManager } from '@salik1992/tv-tools/focus';
 import { FocusProvider } from './FocusProvider';
 import { ExposeFocusManager } from './mocks';
 import { useFocusContainer } from './useFocusContainer';
@@ -28,9 +24,10 @@ const press = (key: Key) => {
 	focusManager.current?.handleKeyEvent('keydown', 'bubble', {
 		code: event.code,
 		target,
+		targetId: target.id,
 		preventDefault: () => event.preventDefault(),
 		stopPropagation: () => event.stopPropagation(),
-	} as unknown as ControlEvent);
+	});
 };
 const Wrapper = ({ children }: PropsWithChildren) => {
 	return (
