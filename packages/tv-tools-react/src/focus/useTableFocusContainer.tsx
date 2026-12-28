@@ -21,19 +21,19 @@ import { useContainer } from './useContainer';
  *     } = useTableFocusContainer();
  *
  *     useOnLeft(
- *         (event) => container.moveFocus({ x: -1 }, event.target.id),
+ *         (event) => container.moveFocus({ x: -1 }, event.targetId),
  *         [container],
  *     )
  *     useOnRight(
- *         (event) => container.moveFocus({ x: 1 }, event.target.id),
+ *         (event) => container.moveFocus({ x: 1 }, event.targetId),
  *         [container],
  *     )
  *     useOnUp(
- *         (event) => container.moveFocus({ y: -1 }, event.target.id),
+ *         (event) => container.moveFocus({ y: -1 }, event.targetId),
  *         [container, columns],
  *     )
  *     useOnDown(
- *         (event) => container.moveFocus({ y: 1 }, event.target.id),
+ *         (event) => container.moveFocus({ y: 1 }, event.targetId),
  *         [container, columns],
  *     )
  *

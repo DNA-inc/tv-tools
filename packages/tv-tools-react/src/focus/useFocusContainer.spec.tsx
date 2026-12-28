@@ -22,12 +22,9 @@ const ID = 'test';
 const focusManager = createRef<FocusManager>();
 const press = (key: Key) => {
 	const event = toKeyboardEvent(key, 'keydown');
-	const target = document.createElement('div');
-	target.id = ID;
 	focusManager.current?.handleKeyEvent('keydown', 'bubble', {
 		code: event.code,
-		target,
-		targetId: target.id,
+		targetId: ID,
 		preventDefault: () => event.preventDefault(),
 		stopPropagation: () => event.stopPropagation(),
 	});

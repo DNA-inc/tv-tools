@@ -131,7 +131,7 @@ export const Grid = <T, Configuration extends Record<string, unknown>>({
 		(e?: ControlEvent) => {
 			return moveByOneInBetweenGroups ||
 				dataIndex % configuration.elementsPerGroup !== 0
-				? grid.moveBy(-1, (e?.target as HTMLElement | undefined)?.id)
+				? grid.moveBy(-1, e?.targetId)
 				: false;
 		},
 		[grid, renderData, dataIndex],
@@ -140,10 +140,7 @@ export const Grid = <T, Configuration extends Record<string, unknown>>({
 	const backwardJump = useThrottledCallback(
 		(e?: ControlEvent) => {
 			return !isFirstGroup(dataIndex, configuration.elementsPerGroup)
-				? grid.moveBy(
-						-configuration.elementsPerGroup,
-						(e?.target as HTMLElement | undefined)?.id,
-					)
+				? grid.moveBy(-configuration.elementsPerGroup, e?.targetId)
 				: false;
 		},
 		[grid, renderData, dataIndex],
@@ -156,7 +153,7 @@ export const Grid = <T, Configuration extends Record<string, unknown>>({
 			return moveByOneInBetweenGroups ||
 				dataIndex % configuration.elementsPerGroup !==
 					configuration.elementsPerGroup - 1
-				? grid.moveBy(1, (e?.target as HTMLElement | undefined)?.id)
+				? grid.moveBy(1, e?.targetId)
 				: false;
 		},
 		[grid, renderData, dataIndex],
@@ -169,10 +166,7 @@ export const Grid = <T, Configuration extends Record<string, unknown>>({
 				configuration.elementsPerGroup,
 				data.length,
 			)
-				? grid.moveBy(
-						configuration.elementsPerGroup,
-						(e?.target as HTMLElement | undefined)?.id,
-					)
+				? grid.moveBy(configuration.elementsPerGroup, e?.targetId)
 				: false;
 		},
 		[grid, renderData, dataIndex],

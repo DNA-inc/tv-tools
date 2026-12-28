@@ -102,7 +102,7 @@ export const List = <T, Configuration extends Record<string, unknown>>({
 	// Backwards movement from keys
 	const backward = useThrottledCallback(
 		(e?: ControlEvent) => {
-			return list.moveBy(-1, (e?.target as HTMLElement | undefined)?.id);
+			return list.moveBy(-1, e?.targetId);
 		},
 		[list, renderData],
 		{ throttledReturn: true, limitMs: throttleMs },
@@ -111,7 +111,7 @@ export const List = <T, Configuration extends Record<string, unknown>>({
 	// Forwards movement from keys
 	const forward = useThrottledCallback(
 		(e?: ControlEvent) => {
-			return list.moveBy(1, (e?.target as HTMLElement | undefined)?.id);
+			return list.moveBy(1, e?.targetId);
 		},
 		[list, renderData],
 		{ throttledReturn: true, limitMs: throttleMs },

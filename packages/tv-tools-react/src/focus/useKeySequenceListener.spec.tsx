@@ -16,15 +16,11 @@ import { useKeySequenceListener } from './useKeySequenceListener';
 
 const focusManager = createRef<FocusManager>();
 const press = (key: Key) => {
-	const event = assignTargetId(toKeyboardEvent(key, 'keydown'));
-	focusManager.current?.handleKeyEvent('keydown', 'bubble', {
-		target: event.target ?? new EventTarget(),
-		targetId: event.targetId,
-		code: event.code,
-		keyCode: event.keyCode,
-		preventDefault: () => event.preventDefault(),
-		stopPropagation: () => event.stopPropagation(),
-	});
+	focusManager.current?.handleKeyEvent(
+		'keydown',
+		'bubble',
+		assignTargetId(toKeyboardEvent(key, 'keydown')),
+	);
 };
 const Wrapper = ({ children }: PropsWithChildren) => (
 	<FocusProvider>
