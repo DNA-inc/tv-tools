@@ -1,4 +1,4 @@
-import { schedule } from '../platform/Runtime';
+import { schedule } from '../platform';
 
 /**
  * Run a function asynchronously.

@@ -1,5 +1,5 @@
 import { ns } from '../logger';
-import { schedule } from '../platform/Runtime';
+import { schedule } from '../platform';
 
 const logger = ns('EventListener');
 

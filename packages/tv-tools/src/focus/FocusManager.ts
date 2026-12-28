@@ -1,5 +1,5 @@
 import type { Key } from '../control';
-import { activeFocusId } from '../platform/Runtime';
+import { activeFocusId } from '../platform';
 import { uuidV4 } from '../utils/uuidV4';
 import type {
 	ControlEvent,

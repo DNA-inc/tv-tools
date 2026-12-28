@@ -1,4 +1,4 @@
-import { configureRuntime } from '../platform/Runtime';
+import { configureRuntime } from '../platform';
 
 /**
  * Install the browser implementation of the core runtime.

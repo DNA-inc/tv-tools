@@ -1,4 +1,4 @@
-import { isRtl as runtimeIsRtl } from '../platform/Runtime';
+import { isRtl as runtimeIsRtl } from '../platform';
 
 /**
  * Returns whether the active runtime is in right to left layout.

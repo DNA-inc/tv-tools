@@ -1,5 +1,5 @@
 import { BLUE, GREEN, type Key, RED, YELLOW } from '../control';
-import { configureRuntime, fallbackRuntime } from '../platform/Runtime';
+import { configureRuntime, fallbackRuntime } from '../platform';
 import { FocusManager } from './FocusManager';
 import type { ControlEvent } from './types';
 

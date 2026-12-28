@@ -1,4 +1,4 @@
-import { configureRuntime, fallbackRuntime } from '../platform/Runtime';
+import { configureRuntime, fallbackRuntime } from '../platform';
 import { isRtl } from './isRtl';
 
 describe('isRtl', () => {
