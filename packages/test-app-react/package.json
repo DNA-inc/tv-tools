@@ -40,10 +40,9 @@
 		"mini-css-extract-plugin": "^2.10.2",
 		"sass-loader": "^17.2.0",
 		"ts-loader": "^10.0.0",
-		"ts-node": "^10.9.2",
 		"typescript-plugin-css-modules": "^5.3.1",
 		"webpack": "^5.114.4",
-		"webpack-cli": "^7.3.4",
+		"webpack-cli": "^8.0.0",
 		"webpack-dev-server": "^6.4.1"
 	},
 	"author": "Vit Salomon (salik1992)",
