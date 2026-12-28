@@ -11,10 +11,26 @@ export default {
 	],
 	testEnvironment: 'jsdom',
 	transform: {
-		'^.+.[tj]sx?$': [
-			'ts-jest',
+		'^.+\\.[tj]sx?$': [
+			'@swc/jest',
 			{
-				tsconfig: './tsconfig.jest.json',
+				sourceMaps: 'inline',
+				module: {
+					type: 'commonjs',
+				},
+				jsc: {
+					target: 'es2022',
+					parser: {
+						syntax: 'typescript',
+						tsx: true,
+					},
+					transform: {
+						useDefineForClassFields: true,
+						react: {
+							runtime: 'automatic',
+						},
+					},
+				},
 			},
 		],
 	},

@@ -38,6 +38,10 @@ const config: webpack.Configuration = {
 					babelLoader,
 					{
 						loader: 'ts-loader',
+						options: {
+							// Root `typescript` is the TypeScript 6 API for typescript-eslint.
+							compiler: '@typescript/native',
+						},
 					},
 				],
 			},

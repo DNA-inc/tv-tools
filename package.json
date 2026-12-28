@@ -22,9 +22,12 @@
 	"license": "mixed",
 	"devDependencies": {
 		"@eslint/js": "^9.39.5",
+		"@swc/core": "^1.16.32",
+		"@swc/jest": "^0.2.39",
 		"@trivago/prettier-plugin-sort-imports": "^7.0.0",
 		"@types/jest": "^30.0.0",
 		"@types/node": "^26.6.12",
+		"@typescript/native": "npm:typescript@^7.1.2",
 		"eslint": "^9.39.5",
 		"eslint-config-prettier": "^10.2.0",
 		"eslint-plugin-prettier": "^5.5.7",
@@ -36,8 +39,7 @@
 		"lint-staged": "^17.7.1",
 		"patch-package": "^8.0.1",
 		"prettier": "^3.10.3",
-		"ts-jest": "^29.4.16",
-		"typescript": "^6.0.3",
+		"typescript": "npm:@typescript/typescript6@^6.0.2",
 		"typescript-eslint": "^8.77.0"
 	}
 }
