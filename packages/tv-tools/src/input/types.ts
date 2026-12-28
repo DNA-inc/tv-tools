@@ -53,3 +53,15 @@ export interface PxRenderData extends RenderData {
 export type InputEvents = {
 	renderData: CharRenderData;
 };
+
+/**
+ * Converts character caret data into pixel positions.
+ * The host supplies the rendered text for the measurement.
+ */
+export interface TextMeasure {
+	/**
+	 * Measure caret and selection in pixels.
+	 * @param data - character render data, or undefined before the first update
+	 */
+	toPixels(data: CharRenderData | undefined): PxRenderData;
+}

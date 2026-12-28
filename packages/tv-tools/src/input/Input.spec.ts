@@ -1,4 +1,5 @@
 import { FocusManager, Interactable } from '../focus';
+import { HtmlTextInput } from '../html5/HtmlTextInput';
 import { Input } from './Input';
 
 jest.useFakeTimers();
@@ -20,6 +21,7 @@ describe('Input', () => {
 	});
 	const input = new Input(focus, interactable);
 	const element = document.createElement('input');
+	const textInput = new HtmlTextInput(element);
 	const rdSpy = jest.fn();
 	const activeElementSpy = jest.spyOn(document, 'activeElement', 'get');
 
@@ -48,7 +50,7 @@ describe('Input', () => {
 
 	it('should set input element', () => {
 		const spy = jest.spyOn(element, 'addEventListener');
-		input.setInputElement(element);
+		input.setTextInput(textInput);
 		expect(spy.mock.calls).toEqual([
 			['blur', expect.any(Function)],
 			['select', expect.any(Function)],
@@ -62,7 +64,7 @@ describe('Input', () => {
 
 	it('should clean up input element when next one is passed', () => {
 		const spy = jest.spyOn(element, 'removeEventListener');
-		input.setInputElement(null);
+		input.setTextInput(null);
 		expect(spy.mock.calls).toEqual([
 			['blur', expect.any(Function)],
 			['select', expect.any(Function)],
@@ -75,7 +77,7 @@ describe('Input', () => {
 	});
 
 	it('should setup input element again', () => {
-		input.setInputElement(element);
+		input.setTextInput(textInput);
 	});
 
 	it('should call focus the input element when interactable is pressed', () => {

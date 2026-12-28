@@ -1,4 +1,11 @@
-export type { Focusable, FocusOptions } from './types';
+export type {
+	Focusable,
+	FocusOptions,
+	TextInput,
+	TextInputHandlers,
+	TextInputKeyEvent,
+	TextSelection,
+} from './types';
 export {
 	activeFocusId,
 	configureRuntime,
