@@ -1,5 +1,4 @@
 import { type PropsWithChildren, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
 import {
 	FocusContext,
 	useFocusContainer,
@@ -7,6 +6,7 @@ import {
 import { useMenuItems } from '../../hooks/useMenuItems';
 import { getCurrentPath } from '../../utils/getCurrentPath';
 import { menuItemToPath } from '../../utils/menuItemToPath';
+import { useNavigate } from '../SimpleRouter';
 
 export const BackNavigation = ({ children }: PropsWithChildren) => {
 	const [home] = useMenuItems();

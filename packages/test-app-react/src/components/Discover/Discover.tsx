@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useMemo } from 'react';
-import { useParams } from 'react-router-dom';
 import type { RenderDataGroup } from '@salik1992/tv-tools/grid';
 import { BasicGrid } from '@salik1992/tv-tools/grid/BasicGrid';
 import { Grid } from '@salik1992/tv-tools-react/grid';
@@ -9,6 +8,7 @@ import { useAssertedParams } from '../../hooks/useAssertedParams';
 import { usePagedData } from '../../hooks/usePagedData';
 import { Screen } from '../Screen';
 import { ScreenCentered } from '../ScreenCentered';
+import { useParams } from '../SimpleRouter';
 import { Performance } from '../Theme';
 import { Tile } from '../Tile';
 import { H1 } from '../Typography';

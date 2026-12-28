@@ -1,5 +1,4 @@
 import { type ComponentProps, type FocusEvent, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { Interactable } from '@salik1992/tv-tools-react/focus';
 import { isGenre, isPerson, isShowAll } from '@salik1992/test-app-data/guards';
 import type {
@@ -9,6 +8,7 @@ import type {
 } from '@salik1992/test-app-data/types';
 import { useDataProvider } from '../../data';
 import { Image } from '../Image';
+import { useNavigate } from '../SimpleRouter';
 import { COLUMN, P, ROW } from '../Typography';
 import * as css from './Tile.module.scss';
 
