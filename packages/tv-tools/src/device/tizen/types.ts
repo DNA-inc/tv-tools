@@ -229,11 +229,7 @@ interface TVInputDevice {
 }
 
 type SystemInfoProfile =
-	| 'MOBILE_FULL'
-	| 'MOBILE_WEB'
-	| 'MOBILE'
-	| 'WEARABLE_FULL'
-	| 'TV';
+	'MOBILE_FULL' | 'MOBILE_WEB' | 'MOBILE' | 'WEARABLE_FULL' | 'TV';
 
 interface SystemInfoDeviceCapabilities {
 	bluetooth: boolean;
