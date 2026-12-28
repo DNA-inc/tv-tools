@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Route, HashRouter as Router, Routes } from 'react-router-dom';
 import { device } from '@salik1992/tv-tools/device';
+import { installHtmlRuntime } from '@salik1992/tv-tools/html5';
 import { logger as loggerGlobal, ns } from '@salik1992/tv-tools/logger';
 import { FocusProvider } from '@salik1992/tv-tools-react/focus';
 import { useDataProvider } from '../../data';
@@ -54,6 +55,7 @@ export const App = () => {
 	useEffect(() => {
 		(async () => {
 			logger.info('Initializing app with driver', device.driver);
+			installHtmlRuntime();
 			try {
 				await Promise.all([
 					dataProvider.initialize(),
