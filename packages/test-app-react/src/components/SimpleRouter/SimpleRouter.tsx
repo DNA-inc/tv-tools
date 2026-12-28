@@ -172,10 +172,7 @@ export const useNavigate = () => {
 				router.historyGo(to);
 				return;
 			}
-			router.go(
-				resolveTo(to, matchesRef.current, router.pathnameRef.current),
-				options?.replace,
-			);
+			router.go(resolveTo(to, matchesRef.current), options?.replace);
 		},
 		[router],
 	);
@@ -384,16 +381,12 @@ function computeScore(path: string): number {
  * Resolve a navigation target.
  * `..` moves to the parent route, then the rest is appended to that path.
  */
-function resolveTo(
-	to: string,
-	matches: RouteMatch[],
-	locationPathname: string,
-): string {
+function resolveTo(to: string, matches: RouteMatch[]): string {
 	const routePathnames = matches.map((match, index) =>
 		index === matches.length - 1 ? match.pathname : match.pathnameBase,
 	);
 	let toPathname = to;
-	let from = locationPathname;
+	let from: string;
 	if (toPathname.startsWith('/')) {
 		from = '/';
 	} else {

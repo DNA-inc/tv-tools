@@ -24,6 +24,7 @@ const validateFilter = (value: unknown): ListDataConfiguration => {
 	} catch (e: unknown) {
 		throw new Error(
 			`Invalid filter value: "${value}" caused error: "${e}".`,
+			{ cause: e },
 		);
 	}
 };
