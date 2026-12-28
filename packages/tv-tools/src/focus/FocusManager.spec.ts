@@ -4,7 +4,6 @@ import { FocusManager } from './FocusManager';
 import type { ControlEvent } from './types';
 
 const mockEvent = (targetId: string): ControlEvent => ({
-	target: new EventTarget(),
 	targetId,
 	preventDefault: jest.fn(),
 	stopPropagation: jest.fn(),
@@ -204,7 +203,6 @@ describe('focus', () => {
 	describe('key sequences', () => {
 		const keyPress = (key: Key) => {
 			const event = (_type: 'keydown' | 'keyup'): ControlEvent => ({
-				target: new EventTarget(),
 				targetId: '',
 				...key.toKeyInformation(),
 				preventDefault: jest.fn(),

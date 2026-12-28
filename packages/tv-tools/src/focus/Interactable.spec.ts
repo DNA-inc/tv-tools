@@ -4,7 +4,6 @@ import { FocusManager } from './FocusManager';
 import { Interactable } from './Interactable';
 
 const keyEvent = (key: Key) => ({
-	target: new EventTarget(),
 	targetId: 'interactable',
 	code: key.toKeyInformation().code,
 	keyCode: key.toKeyInformation().keyCode,

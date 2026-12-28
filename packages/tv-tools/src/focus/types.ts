@@ -7,7 +7,6 @@ export type FocusFunction = (options?: FocusOptions) => void;
 export type FocusWithinListener = (id: string) => void;
 
 export type ControlEvent = {
-	target: object;
 	targetId: string;
 	keyCode?: number;
 	code?: string;
