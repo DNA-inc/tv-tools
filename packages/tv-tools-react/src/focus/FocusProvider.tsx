@@ -32,7 +32,10 @@ export const FocusProvider = ({
 
 	const onFocus = useCallback(
 		(event: FocusEvent<HTMLDivElement>) => {
-			focusManager.handleFocusEvent(event.nativeEvent);
+			const target = event.nativeEvent.target;
+			focusManager.handleFocus(
+				target instanceof HTMLElement ? target.id : '',
+			);
 			onOuterFocus?.(event);
 		},
 		[focusManager, onOuterFocus],

@@ -2,6 +2,7 @@ import { type PropsWithChildren, createRef } from 'react';
 import { act, render } from '@testing-library/react';
 import { DOWN, UP } from '@salik1992/tv-tools/control';
 import type { FocusManager } from '@salik1992/tv-tools/focus';
+import { toKeyboardEvent } from '@salik1992/tv-tools/html5';
 import { FocusProvider } from './FocusProvider';
 import { Interactable } from './Interactable';
 import { VerticalFocus } from './VerticalFocus';
@@ -52,7 +53,7 @@ describe('HorizontalFocus', () => {
 		});
 
 		// DOWN
-		let event = DOWN.toKeyboardEvent('keydown');
+		let event = toKeyboardEvent(DOWN, 'keydown');
 		let spyStopPropagation = jest.spyOn(event, 'stopPropagation');
 		let spyPreventDefault = jest.spyOn(event, 'preventDefault');
 		act(() => {
@@ -65,7 +66,7 @@ describe('HorizontalFocus', () => {
 		expect(spyPreventDefault).toHaveBeenCalled();
 
 		// DOWN
-		event = DOWN.toKeyboardEvent('keydown');
+		event = toKeyboardEvent(DOWN, 'keydown');
 		spyStopPropagation = jest.spyOn(event, 'stopPropagation');
 		spyPreventDefault = jest.spyOn(event, 'preventDefault');
 		act(() => {
@@ -78,7 +79,7 @@ describe('HorizontalFocus', () => {
 		expect(spyPreventDefault).toHaveBeenCalled();
 
 		// DOWN
-		event = DOWN.toKeyboardEvent('keydown');
+		event = toKeyboardEvent(DOWN, 'keydown');
 		spyStopPropagation = jest.spyOn(event, 'stopPropagation');
 		spyPreventDefault = jest.spyOn(event, 'preventDefault');
 		act(() => {
@@ -89,7 +90,7 @@ describe('HorizontalFocus', () => {
 		expect(spyPreventDefault).not.toHaveBeenCalled();
 
 		// UP
-		event = UP.toKeyboardEvent('keydown');
+		event = toKeyboardEvent(UP, 'keydown');
 		spyStopPropagation = jest.spyOn(event, 'stopPropagation');
 		spyPreventDefault = jest.spyOn(event, 'preventDefault');
 		act(() => {
@@ -102,7 +103,7 @@ describe('HorizontalFocus', () => {
 		expect(spyPreventDefault).toHaveBeenCalled();
 
 		// UP
-		event = UP.toKeyboardEvent('keydown');
+		event = toKeyboardEvent(UP, 'keydown');
 		spyStopPropagation = jest.spyOn(event, 'stopPropagation');
 		spyPreventDefault = jest.spyOn(event, 'preventDefault');
 		act(() => {
@@ -115,7 +116,7 @@ describe('HorizontalFocus', () => {
 		expect(spyPreventDefault).toHaveBeenCalled();
 
 		// UP
-		event = UP.toKeyboardEvent('keydown');
+		event = toKeyboardEvent(UP, 'keydown');
 		spyStopPropagation = jest.spyOn(event, 'stopPropagation');
 		spyPreventDefault = jest.spyOn(event, 'preventDefault');
 		act(() => {

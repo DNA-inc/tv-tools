@@ -2,6 +2,7 @@ import { type PropsWithChildren, createRef } from 'react';
 import { render } from '@testing-library/react';
 import { DOWN, type Key, LEFT, RIGHT, UP } from '@salik1992/tv-tools/control';
 import type { FocusManager } from '@salik1992/tv-tools/focus';
+import { toKeyboardEvent } from '@salik1992/tv-tools/html5';
 import { FocusProvider } from './FocusProvider';
 import { FocusTable, type FocusTableRenderComponents } from './FocusTable';
 import { Interactable } from './Interactable';
@@ -31,7 +32,7 @@ const expectMoveBase =
 		const focusSpy = jest.spyOn(focusManager.current, 'focus');
 		container
 			.querySelector(`#${from}`)
-			?.dispatchEvent(by.toKeyboardEvent('keydown'));
+			?.dispatchEvent(toKeyboardEvent(by, 'keydown'));
 		expect(focusSpy).toHaveBeenCalledWith(to, {
 			preventScroll: true,
 		});

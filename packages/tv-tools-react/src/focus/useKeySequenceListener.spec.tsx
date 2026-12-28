@@ -9,14 +9,14 @@ import {
 	YELLOW,
 } from '@salik1992/tv-tools/control';
 import type { FocusManager } from '@salik1992/tv-tools/focus';
-import { assignTargetId } from '@salik1992/tv-tools/html5';
+import { assignTargetId, toKeyboardEvent } from '@salik1992/tv-tools/html5';
 import { FocusProvider } from './FocusProvider';
 import { ExposeFocusManager } from './mocks';
 import { useKeySequenceListener } from './useKeySequenceListener';
 
 const focusManager = createRef<FocusManager>();
 const press = (key: Key) => {
-	const event = assignTargetId(key.toKeyboardEvent('keydown'));
+	const event = assignTargetId(toKeyboardEvent(key, 'keydown'));
 	focusManager.current?.handleKeyEvent('keydown', 'bubble', {
 		target: event.target ?? new EventTarget(),
 		targetId: event.targetId,
