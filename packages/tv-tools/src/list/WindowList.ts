@@ -1,4 +1,3 @@
-import { clamp } from '../utils/clamp';
 import { ListBase } from './ListBase';
 import { placeListWindow } from './listWindow';
 import type { ListVisibleElements, RenderData } from './types';
@@ -35,12 +34,10 @@ export abstract class WindowList<
 		if (fromId) {
 			const from = this.getAllElements().find(({ id }) => id === fromId);
 			if (from) {
-				// An empty padding slot stands in for the nearest real item.
-				this.dataIndex = clamp(
-					0,
-					from.dataIndex,
-					Math.max(0, this.data.length - 1),
-				);
+				// An index outside the reachable range stands in for the
+				// nearest reachable item. While looping, a negative index
+				// is a real wrapped item and is kept.
+				this.dataIndex = this.clampDataIndex(from.dataIndex);
 			}
 		}
 		return this.moveTo(this.dataIndex + diff);
@@ -78,11 +75,7 @@ export abstract class WindowList<
 			if (!element) {
 				return;
 			}
-			const index = clamp(
-				0,
-				element.dataIndex,
-				Math.max(0, this.data.length - 1),
-			);
+			const index = this.clampDataIndex(element.dataIndex);
 			if (index !== this.dataIndex) {
 				this.moveTo(index);
 				return;
@@ -106,13 +99,13 @@ export abstract class WindowList<
 		});
 		return {
 			baseOffset: placed.baseOffset,
-			previousArrow: index > 0,
-			nextArrow: index < this.data.length - 1,
+			previousArrow: index > this.dataStart(),
+			nextArrow: index < this.dataLength() - 1,
 			elements: placed.slots.map((slot, i) => {
 				const id = `${this.c.id}-${i}`;
 				return {
 					id,
-					item: this.data[slot.dataIndex],
+					item: this.dataAt(slot.dataIndex),
 					dataIndex: slot.dataIndex,
 					offset: slot.offset,
 					onFocus: this.getOnFocusForElement(id),

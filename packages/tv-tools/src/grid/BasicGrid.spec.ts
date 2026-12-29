@@ -131,7 +131,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g2-e1',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -146,7 +146,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g2-e1',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -161,7 +161,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g2-e1',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -176,7 +176,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g2-e1',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -191,7 +191,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g2-e1',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -206,7 +206,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g2-e4',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: false,
 				previousArrow: true,
 				dataIndices: [
@@ -226,7 +226,7 @@ describe('BasicGrid', () => {
 			expect(grid.moveBy(-1)).toBe(true);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g2-e3',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -241,7 +241,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(-5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g1-e3',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -256,7 +256,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(-5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g1-e3',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -271,7 +271,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(-5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g1-e3',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -286,7 +286,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(-5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g1-e3',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -301,7 +301,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(-5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g1-e3',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -365,7 +365,7 @@ describe('BasicGrid', () => {
 			grid.moveTo(20);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g2-e0',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -380,7 +380,7 @@ describe('BasicGrid', () => {
 			grid.moveTo(32);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g2-e2',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -395,7 +395,7 @@ describe('BasicGrid', () => {
 			grid.moveTo(17);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g1-e2',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -410,7 +410,7 @@ describe('BasicGrid', () => {
 			grid.moveTo(5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g1-e0',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -561,7 +561,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g2-e1',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -576,7 +576,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g3-e1',
-				baseOffset: 300,
+				baseOffset: -300,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -591,7 +591,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g4-e1',
-				baseOffset: 500,
+				baseOffset: -500,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -606,7 +606,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g0-e1',
-				baseOffset: 700,
+				baseOffset: -700,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -621,7 +621,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g1-e1',
-				baseOffset: 900,
+				baseOffset: -900,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -636,7 +636,7 @@ describe('BasicGrid', () => {
 			expect(grid.moveBy(5)).toBe(true);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g1-e4',
-				baseOffset: 900,
+				baseOffset: -900,
 				nextArrow: false,
 				previousArrow: true,
 				dataIndices: [
@@ -655,7 +655,7 @@ describe('BasicGrid', () => {
 			expect(grid.moveBy(-1)).toBe(true);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g1-e3',
-				baseOffset: 900,
+				baseOffset: -900,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -670,7 +670,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(-5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g0-e3',
-				baseOffset: 900,
+				baseOffset: -900,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -685,7 +685,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(-5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g4-e3',
-				baseOffset: 700,
+				baseOffset: -700,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -700,7 +700,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(-5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g3-e3',
-				baseOffset: 500,
+				baseOffset: -500,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -715,7 +715,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(-5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g2-e3',
-				baseOffset: 300,
+				baseOffset: -300,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -730,7 +730,7 @@ describe('BasicGrid', () => {
 			grid.moveBy(-5);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g1-e3',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -794,7 +794,7 @@ describe('BasicGrid', () => {
 			grid.moveTo(20);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g4-e0',
-				baseOffset: 500,
+				baseOffset: -500,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -809,7 +809,7 @@ describe('BasicGrid', () => {
 			grid.moveTo(32);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g1-e2',
-				baseOffset: 900,
+				baseOffset: -900,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -824,7 +824,7 @@ describe('BasicGrid', () => {
 			grid.moveTo(17);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g3-e2',
-				baseOffset: 500,
+				baseOffset: -500,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [
@@ -839,7 +839,7 @@ describe('BasicGrid', () => {
 			grid.moveTo(8);
 			assertRenderData(grid.getRenderData(), focusSpy, {
 				focus: 'grid-g1-e3',
-				baseOffset: 100,
+				baseOffset: -100,
 				nextArrow: true,
 				previousArrow: true,
 				dataIndices: [

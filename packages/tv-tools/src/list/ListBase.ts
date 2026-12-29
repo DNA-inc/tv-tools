@@ -1,4 +1,5 @@
 import { DataContainer } from '../data-container';
+import { nonNegativeMod } from '../utils/nonNegativeMod';
 import type {
 	ListBehavior,
 	ListSetup,
@@ -27,7 +28,7 @@ export abstract class ListBase<
 		return {
 			baseOffset: 0,
 			previousArrow: false,
-			nextArrow: this.data.length > 0,
+			nextArrow: this.dataLength() > 0,
 			elements: (() => {
 				const array = [];
 				for (let i = 0; i < count; i++) {
@@ -35,7 +36,7 @@ export abstract class ListBase<
 					array.push({
 						id,
 						dataIndex: i,
-						item: this.data[i],
+						item: this.dataAt(i),
 						offset: 0,
 						onFocus: this.getOnFocusForElement(id),
 					});
@@ -43,6 +44,28 @@ export abstract class ListBase<
 				return array;
 			})(),
 		};
+	}
+
+	protected override dataStart(): number {
+		return this.isLooping() ? Number.MIN_SAFE_INTEGER : super.dataStart();
+	}
+
+	protected override dataLength(): number {
+		return this.isLooping() ? Number.MAX_SAFE_INTEGER : super.dataLength();
+	}
+
+	protected override dataAt(index: number): T | undefined {
+		if (!this.isLooping()) {
+			return super.dataAt(index);
+		}
+		return super.dataAt(nonNegativeMod(index, this.rawDataLength()));
+	}
+
+	/**
+	 * Items repeat in both directions. An empty list stays empty.
+	 */
+	protected isLooping(): boolean {
+		return this.c.looping === true && this.rawDataLength() > 0;
 	}
 
 	/**

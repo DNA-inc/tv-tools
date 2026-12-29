@@ -174,7 +174,7 @@ export class BasicGrid<T> extends GridBase<
 						return {
 							id: element.id,
 							dataIndex,
-							item: this.data[dataIndex],
+							item: this.dataAt(dataIndex),
 							onFocus: this.getOnFocusForElement(element.id),
 						};
 					}),
@@ -185,9 +185,10 @@ export class BasicGrid<T> extends GridBase<
 						: 0,
 				};
 			}),
-			baseOffset: moveResult.gridOffset,
+			// The strip moves opposite the content scroll.
+			baseOffset: -moveResult.gridOffset,
 			previousArrow: newIndex > 0,
-			nextArrow: newIndex < this.data.length - 1,
+			nextArrow: newIndex < this.dataLength() - 1,
 		};
 	}
 

@@ -16,7 +16,7 @@ function visual(
 	const slot = elements.findIndex(
 		(element) => element.dataIndex === dataIndex,
 	);
-	return slot * SCROLL + elements[slot].offset - baseOffset;
+	return slot * SCROLL + elements[slot].offset + baseOffset;
 }
 
 describe('FixedList', () => {
@@ -172,7 +172,7 @@ describe('FixedList', () => {
 			for (let index = 1; index <= 14; index++) {
 				expect(list.moveBy(1)).toBe(true);
 				const renderData = list.getRenderData();
-				expect(renderData.baseOffset).toBe(index * SCROLL);
+				expect(renderData.baseOffset).toBe(-index * SCROLL);
 				expect(
 					visual(renderData.elements, renderData.baseOffset, index),
 				).toBe(BEFORE * SCROLL);
@@ -281,6 +281,91 @@ describe('FixedList', () => {
 		expect(spy).toHaveBeenCalledTimes(1);
 		expect(spy).toHaveBeenCalledWith('keyboard-2', {
 			preventScroll: true,
+		});
+	});
+
+	describe('looping', () => {
+		it('renders wrapped items on both sides of index 0', () => {
+			focusSpy.mockClear();
+			const list = new FixedList(
+				container,
+				{
+					id: 'loop',
+					performance: Performance.BASIC,
+					visibleElements: { before: BEFORE, after: AFTER },
+					looping: true,
+					config: { scroll: SCROLL },
+				},
+				data,
+			);
+			expect(focusSpy).not.toHaveBeenCalled();
+			assertRenderData(list.getRenderData(), focusSpy, {
+				baseOffset: 0,
+				nextArrow: true,
+				previousArrow: true,
+				dataIndices: [-2, -1, 0, 1, 2],
+				offsets: [0, 0, 0, 0, 0],
+			});
+			expect(
+				list.getRenderData().elements.map(({ item }) => item),
+			).toEqual(['13', '14', '0', '1', '2']);
+		});
+
+		it('keeps focus on the center slot while scrolling backward', () => {
+			const list = new FixedList(
+				container,
+				{
+					id: 'loop-back',
+					performance: Performance.BASIC,
+					visibleElements: { before: BEFORE, after: AFTER },
+					looping: true,
+					config: { scroll: SCROLL },
+				},
+				data,
+			);
+			expect(list.moveBy(-1)).toBe(true);
+			assertRenderData(list.getRenderData(), focusSpy, {
+				focus: 'loop-back-2',
+				baseOffset: 0,
+				dataIndices: [-3, -2, -1, 0, 1],
+			});
+			expect(
+				list.getRenderData().elements.map(({ item }) => item),
+			).toEqual(['12', '13', '14', '0', '1']);
+		});
+
+		it('recycles a negative window in animated mode', () => {
+			const list = new FixedList(
+				container,
+				{
+					id: 'loop-animated',
+					performance: Performance.ANIMATED,
+					visibleElements: { before: BEFORE, after: AFTER },
+					looping: true,
+					config: { scroll: SCROLL },
+				},
+				data,
+			);
+			for (let index = 0; index >= -5; index--) {
+				const renderData = list.getRenderData();
+				expect(
+					visual(renderData.elements, renderData.baseOffset, index),
+				).toBe(BEFORE * SCROLL);
+				if (index === -1) {
+					assertRenderData(renderData, focusSpy, {
+						focus: 'loop-animated-1',
+						baseOffset: SCROLL,
+						dataIndices: [-2, -1, 0, 1, -3],
+						offsets: [0, 0, 0, 0, -COUNT * SCROLL],
+					});
+					expect(renderData.elements.map(({ item }) => item)).toEqual(
+						['13', '14', '0', '1', '12'],
+					);
+				}
+				if (index > -5) {
+					expect(list.moveBy(-1)).toBe(true);
+				}
+			}
 		});
 	});
 });

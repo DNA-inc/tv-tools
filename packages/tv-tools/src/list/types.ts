@@ -58,6 +58,12 @@ export interface ListSetup<
 	 * The maximum amount of elements that are being rendered at once.
 	 */
 	visibleElements: VisibleElements;
+	/**
+	 * When true, items repeat in both directions.
+	 * The focused index is the unwrapped position, and it can be negative.
+	 * An empty list does not loop.
+	 */
+	looping?: boolean;
 }
 
 /**

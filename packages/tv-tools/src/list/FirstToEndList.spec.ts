@@ -18,7 +18,7 @@ function visual(
 	const slot = elements.findIndex(
 		(element) => element.dataIndex === dataIndex,
 	);
-	return slot * SCROLL + elements[slot].offset - baseOffset;
+	return slot * SCROLL + elements[slot].offset + baseOffset;
 }
 
 describe('FirstToEndList', () => {
@@ -290,7 +290,7 @@ describe('FirstToEndList', () => {
 			for (let index = 1; index <= 11; index++) {
 				expect(list.moveBy(1)).toBe(true);
 				const renderData = list.getRenderData();
-				expect(renderData.baseOffset).toBe(index * SCROLL);
+				expect(renderData.baseOffset).toBe(-index * SCROLL);
 				expect(
 					visual(renderData.elements, renderData.baseOffset, index),
 				).toBe(SCROLL);
@@ -316,23 +316,23 @@ describe('FirstToEndList', () => {
 			expect(list.moveBy(1)).toBe(true);
 			assertRenderData(list.getRenderData(), focusSpy, {
 				focus: 'list-1',
-				baseOffset: 2200,
+				baseOffset: -2200,
 				dataIndices: [11, 12, 13, 14, 15, 10],
 				offsets: [2400, 2400, 2400, 2400, 2400, 1200],
 			});
-			expect(visual(list.getRenderData().elements, 2200, 12)).toBe(
+			expect(visual(list.getRenderData().elements, -2200, 12)).toBe(
 				2 * SCROLL,
 			);
 			expect(list.moveBy(1)).toBe(true);
 			expect(list.moveBy(1)).toBe(true);
 			assertRenderData(list.getRenderData(), focusSpy, {
 				focus: 'list-3',
-				baseOffset: 2200,
+				baseOffset: -2200,
 				nextArrow: false,
 				dataIndices: [11, 12, 13, 14, 15, 10],
 				offsets: [2400, 2400, 2400, 2400, 2400, 1200],
 			});
-			expect(visual(list.getRenderData().elements, 2200, 14)).toBe(
+			expect(visual(list.getRenderData().elements, -2200, 14)).toBe(
 				4 * SCROLL,
 			);
 			expect(list.moveBy(1)).toBe(false);
@@ -344,17 +344,17 @@ describe('FirstToEndList', () => {
 			list.moveBy(-1);
 			assertRenderData(list.getRenderData(), focusSpy, {
 				focus: 'list-0',
-				baseOffset: 2200,
+				baseOffset: -2200,
 				dataIndices: [11, 12, 13, 14, 15, 10],
 			});
 			expect(list.moveBy(-1)).toBe(true);
 			assertRenderData(list.getRenderData(), focusSpy, {
 				focus: 'list-5',
-				baseOffset: 2000,
+				baseOffset: -2000,
 				dataIndices: [11, 12, 13, 14, 9, 10],
 				offsets: [2400, 2400, 2400, 2400, 1200, 1200],
 			});
-			expect(visual(list.getRenderData().elements, 2000, 10)).toBe(
+			expect(visual(list.getRenderData().elements, -2000, 10)).toBe(
 				SCROLL,
 			);
 			list.moveTo(0);
@@ -457,5 +457,167 @@ describe('FirstToEndList', () => {
 		}
 		ownContainer.setRenderProgress(RenderProgress.FINISHED);
 		expect(spy).toHaveBeenCalledWith('keyboard-end-4', undefined);
+	});
+
+	describe('looping', () => {
+		it('renders the wrapped look-behind at index 0', () => {
+			focusSpy.mockClear();
+			const list = new FirstToEndList(
+				container,
+				{
+					id: 'loop',
+					performance: Performance.BASIC,
+					visibleElements: VISIBLE,
+					looping: true,
+					config: {
+						navigatableElements: NAVIGATABLE,
+						scroll: SCROLL,
+					},
+				},
+				data,
+			);
+			expect(focusSpy).not.toHaveBeenCalled();
+			assertRenderData(list.getRenderData(), focusSpy, {
+				baseOffset: 0,
+				nextArrow: true,
+				previousArrow: true,
+				dataIndices: [-1, 0, 1, 2, 3, 4],
+				offsets: [0, 0, 0, 0, 0, 0],
+			});
+			expect(
+				list.getRenderData().elements.map(({ item }) => item),
+			).toEqual(['14', '0', '1', '2', '3', '4']);
+		});
+
+		it('scrolls backward onto the previous wrapped item', () => {
+			const list = new FirstToEndList(
+				container,
+				{
+					id: 'loop-back',
+					performance: Performance.BASIC,
+					visibleElements: VISIBLE,
+					looping: true,
+					config: {
+						navigatableElements: NAVIGATABLE,
+						scroll: SCROLL,
+					},
+				},
+				data,
+			);
+			expect(list.moveBy(-1)).toBe(true);
+			assertRenderData(list.getRenderData(), focusSpy, {
+				focus: 'loop-back-1',
+				baseOffset: 0,
+				dataIndices: [-2, -1, 0, 1, 2, 3],
+			});
+			expect(
+				list.getRenderData().elements.map(({ item }) => item),
+			).toEqual(['13', '14', '0', '1', '2', '3']);
+		});
+
+		it('treats a key from the wrapped look-behind as that item', () => {
+			const list = new FirstToEndList(
+				container,
+				{
+					id: 'loop-key',
+					performance: Performance.BASIC,
+					visibleElements: VISIBLE,
+					looping: true,
+					config: {
+						navigatableElements: NAVIGATABLE,
+						scroll: SCROLL,
+					},
+				},
+				data,
+			);
+			expect(list.moveBy(-1, 'loop-key-0')).toBe(true);
+			assertRenderData(list.getRenderData(), focusSpy, {
+				focus: 'loop-key-1',
+				dataIndices: [-3, -2, -1, 0, 1, 2],
+			});
+		});
+
+		it('moves to the wrapped look-behind when it is focused', () => {
+			const list = new FirstToEndList(
+				container,
+				{
+					id: 'loop-focus',
+					performance: Performance.BASIC,
+					visibleElements: VISIBLE,
+					looping: true,
+					config: {
+						navigatableElements: NAVIGATABLE,
+						scroll: SCROLL,
+					},
+				},
+				data,
+			);
+			list.getRenderData().elements[0].onFocus('loop-focus-0');
+			assertRenderData(list.getRenderData(), focusSpy, {
+				focus: 'loop-focus-1',
+				dataIndices: [-2, -1, 0, 1, 2, 3],
+			});
+		});
+
+		it('recycles a negative window in animated mode', () => {
+			const list = new FirstToEndList(
+				container,
+				{
+					id: 'loop-animated',
+					performance: Performance.ANIMATED,
+					visibleElements: VISIBLE,
+					looping: true,
+					config: {
+						navigatableElements: NAVIGATABLE,
+						scroll: SCROLL,
+					},
+				},
+				data,
+			);
+			expect(list.moveBy(-1)).toBe(true);
+			assertRenderData(list.getRenderData(), focusSpy, {
+				focus: 'loop-animated-0',
+				baseOffset: SCROLL,
+				dataIndices: [-1, 0, 1, 2, 3, -2],
+				offsets: [0, 0, 0, 0, 0, -VISIBLE * SCROLL],
+			});
+			expect(
+				list.getRenderData().elements.map(({ item }) => item),
+			).toEqual(['14', '0', '1', '2', '3', '13']);
+		});
+
+		it('does not loop an empty list', () => {
+			const list = new FirstToEndList(
+				container,
+				{
+					id: 'loop-empty',
+					performance: Performance.BASIC,
+					visibleElements: VISIBLE,
+					looping: true,
+					config: {
+						navigatableElements: NAVIGATABLE,
+						scroll: SCROLL,
+					},
+				},
+				[],
+			);
+			assertRenderData(list.getRenderData(), focusSpy, {
+				baseOffset: 0,
+				previousArrow: false,
+				nextArrow: false,
+				dataIndices: [-1, 0, 1, 2, 3, 4],
+			});
+			expect(
+				list.getRenderData().elements.map(({ item }) => item),
+			).toEqual([
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+			]);
+			expect(list.moveBy(-1)).toBe(false);
+		});
 	});
 });

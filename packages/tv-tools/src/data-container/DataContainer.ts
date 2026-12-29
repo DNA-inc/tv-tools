@@ -50,8 +50,10 @@ export abstract class DataContainer<
 		protected c: Setup,
 		/**
 		 * The data that should be rendered.
+		 * Read it through dataAt, dataLength, and dataStart. Lists override
+		 * those when the same items repeat in both directions.
 		 */
-		protected data: T[],
+		private data: T[],
 	) {
 		// Creates the initial render data.
 		this.renderData = this.initializeRenderData();
@@ -103,8 +105,8 @@ export abstract class DataContainer<
 	}
 
 	/**
-	 * Move the focus by diff in the index in data. This function will clamp the
-	 * resulting index between 0 and the current known data length.
+	 * Move the focus by diff in the index in data. The resulting index is
+	 * clamped to the reachable range.
 	 * @param diff - the difference by which it should move
 	 * @returns true if the move was successful, false otherwise
 	 */
@@ -119,13 +121,13 @@ export abstract class DataContainer<
 	}
 
 	/**
-	 * Move the focus to the index in data. This function will clamp this value
-	 * between 0 and the current known data length.
+	 * Move the focus to the index in data. The index is clamped to the
+	 * reachable range. An empty container stays at the start index.
 	 * @param index - the index to move to
 	 * @returns true if the move was successful, false otherwise
 	 */
 	public moveTo(index: number) {
-		const newIndex = clamp(0, index, this.data.length - 1);
+		const newIndex = this.clampDataIndex(index);
 		if (newIndex !== this.dataIndex) {
 			this.renderData = this.move(newIndex);
 			this.events.triggerEvent('renderData', this.renderData);
@@ -179,6 +181,50 @@ export abstract class DataContainer<
 	protected abstract getAllElements(): RenderDataElementBase<T>[];
 
 	/**
+	 * First reachable index. Lists that loop start at the bottom of the
+	 * safe integer range.
+	 */
+	protected dataStart(): number {
+		return 0;
+	}
+
+	/**
+	 * How many indexes can be focused. One past the last reachable index.
+	 */
+	protected dataLength(): number {
+		return this.rawDataLength();
+	}
+
+	/**
+	 * Item at an index, or undefined when the index is outside the array.
+	 * Negative indexes are empty padding, not a wrap to the last item.
+	 */
+	protected dataAt(index: number): T | undefined {
+		return this.data[index];
+	}
+
+	/**
+	 * Length of the underlying array, ignoring any looping range.
+	 */
+	protected rawDataLength(): number {
+		return this.data.length;
+	}
+
+	/**
+	 * Clamps an index into the reachable range.
+	 * An empty container has no reachable index and collapses to the start,
+	 * so a move does not step off index 0.
+	 */
+	protected clampDataIndex(index: number): number {
+		const start = this.dataStart();
+		const end = this.dataLength() - 1;
+		if (end < start) {
+			return start;
+		}
+		return clamp(start, index, end);
+	}
+
+	/**
 	 * Focuses the child element based by dataIndex that is rendered.
 	 * @param dataIndexToFocus - index in data that should be focused
 	 */
@@ -197,7 +243,12 @@ export abstract class DataContainer<
 	 * @return boolean - Returns true if the items are equal, false otherwise.
 	 */
 	private compareData = (newItem: T) => {
-		const currentItem = this.data[this.dataIndex];
+		const currentItem = this.dataAt(this.dataIndex);
+		// An empty slot has nothing to match. A real item, including one
+		// reached by wrapping, uses the configured comparison.
+		if (currentItem === undefined) {
+			return newItem === currentItem;
+		}
 		const compare = this.c.dataComparisonFunction ?? this.equality;
 		return compare(currentItem, newItem);
 	};

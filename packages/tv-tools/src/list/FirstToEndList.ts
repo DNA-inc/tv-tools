@@ -44,11 +44,13 @@ export class FirstToEndList<T> extends WindowList<
 	 * The window scrolls through indexes up to and including the step that
 	 * brings the last item into the navigatable window. That index is
 	 * `length - navigatableElements`. Later indexes only move focus.
+	 * While looping, that length is the safe integer range, so the end zone
+	 * sits at the top of that range and every smaller index still scrolls.
 	 */
 	protected virtualOffset(index: number): number {
 		const lastScrollingIndex = Math.max(
 			0,
-			this.data.length - this.c.config.navigatableElements,
+			this.dataLength() - this.c.config.navigatableElements,
 		);
 		return Math.min(index, lastScrollingIndex);
 	}
