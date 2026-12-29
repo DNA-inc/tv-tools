@@ -17,7 +17,7 @@ export const usePagedData = (
 		appendShowAll?: boolean;
 	} = {},
 ) => {
-	const mounted = useRef(true);
+	const mountedRef = useRef(true);
 	const dataProvider = useDataProvider();
 	const [pagedData, setPagedData] = useState<Paged<Asset>>({
 		pages: 0,
@@ -32,20 +32,20 @@ export const usePagedData = (
 	}, [pagedData]);
 	const [loading, setLoading] = useState(true);
 	const [error, setError] = useState<unknown>(null);
-	const fetchedPages = useRef<number>(0);
-	const requestedPages = useRef<number>(0);
+	const fetchedPagesRef = useRef<number>(0);
+	const requestedPagesRef = useRef<number>(0);
 
 	const fetchNextPage = useCallback(async () => {
 		if (
-			requestedPages.current !== fetchedPages.current ||
+			requestedPagesRef.current !== fetchedPagesRef.current ||
 			(pagedData.pages > 0 &&
-				(fetchedPages.current >= pagedData.pages || appendShowAll))
+				(fetchedPagesRef.current >= pagedData.pages || appendShowAll))
 		) {
 			return;
 		}
-		requestedPages.current += 1;
+		requestedPagesRef.current += 1;
 		try {
-			const pageIndex = requestedPages.current - 1;
+			const pageIndex = requestedPagesRef.current - 1;
 			const fetchedData = await dataProvider.getPagedAssets(
 				listData,
 				pageIndex,
@@ -66,20 +66,20 @@ export const usePagedData = (
 								showAllAsset,
 							],
 						};
-			if (mounted.current) {
+			if (mountedRef.current) {
 				setPagedData((currentData) => ({
 					...currentData,
 					...dataToAppend,
 				}));
-				fetchedPages.current = requestedPages.current;
+				fetchedPagesRef.current = requestedPagesRef.current;
 			}
 		} catch (e: unknown) {
 			logger.error(e);
-			if (mounted.current) {
+			if (mountedRef.current) {
 				setError(e);
 			}
 		} finally {
-			if (mounted.current) {
+			if (mountedRef.current) {
 				setLoading(false);
 			}
 		}
@@ -91,7 +91,7 @@ export const usePagedData = (
 
 	useEffect(
 		() => () => {
-			mounted.current = false;
+			mountedRef.current = false;
 		},
 		[],
 	);

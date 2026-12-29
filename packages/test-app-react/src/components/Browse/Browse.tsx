@@ -30,11 +30,7 @@ const OnBackScrollTop = ({
 	const { focusContextValue, useOnBack } = useFocusContainer();
 	useOnBack(onBack);
 
-	return (
-		<FocusContext.Provider value={focusContextValue}>
-			{children}
-		</FocusContext.Provider>
-	);
+	return <FocusContext value={focusContextValue}>{children}</FocusContext>;
 };
 
 export const Browse = () => {

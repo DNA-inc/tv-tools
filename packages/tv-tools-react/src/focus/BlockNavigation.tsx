@@ -18,9 +18,5 @@ export const BlockNavigation = ({ children }: PropsWithChildren) => {
 	useOnUp(markAsProcessed);
 	useOnDown(markAsProcessed);
 
-	return (
-		<FocusContext.Provider value={focusContextValue}>
-			{children}
-		</FocusContext.Provider>
-	);
+	return <FocusContext value={focusContextValue}>{children}</FocusContext>;
 };

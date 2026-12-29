@@ -7,7 +7,7 @@ import type {
 import { useDataProvider } from '../data';
 
 export const useDetailAsset = (type: AssetType, id: Id) => {
-	const mounted = useRef(true);
+	const mountedRef = useRef(true);
 	const dataProvider = useDataProvider();
 	const [asset, setAsset] = useState<AssetMapping[typeof type] | null>(null);
 	const [loading, setLoading] = useState(true);
@@ -17,15 +17,15 @@ export const useDetailAsset = (type: AssetType, id: Id) => {
 		(async () => {
 			try {
 				const data = await dataProvider.getAsset(type, id);
-				if (mounted.current) {
+				if (mountedRef.current) {
 					setAsset(data);
 				}
 			} catch (e: unknown) {
-				if (mounted.current) {
+				if (mountedRef.current) {
 					setError(e);
 				}
 			} finally {
-				if (mounted.current) {
+				if (mountedRef.current) {
 					setLoading(false);
 				}
 			}
@@ -34,7 +34,7 @@ export const useDetailAsset = (type: AssetType, id: Id) => {
 
 	useEffect(
 		() => () => {
-			mounted.current = false;
+			mountedRef.current = false;
 		},
 		[],
 	);

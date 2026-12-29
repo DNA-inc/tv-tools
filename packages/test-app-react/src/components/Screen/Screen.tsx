@@ -79,7 +79,7 @@ export const Screen = ({
 			<div
 				className={`${css.container} ${withMenu ? css['with-menu'] : ''} ${className}`}
 			>
-				<FocusContext.Provider value={focusContextValue}>
+				<FocusContext value={focusContextValue}>
 					{withMenu && (
 						<Menu
 							id={MENU}
@@ -89,7 +89,7 @@ export const Screen = ({
 						/>
 					)}
 					{children}
-				</FocusContext.Provider>
+				</FocusContext>
 			</div>
 			<Outlet />
 		</>

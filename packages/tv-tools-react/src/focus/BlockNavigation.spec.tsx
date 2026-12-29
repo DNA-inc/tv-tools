@@ -28,11 +28,7 @@ const Container = ({
 	useOnUp(onUp);
 	useOnDown(onDown);
 
-	return (
-		<FocusContext.Provider value={focusContextValue}>
-			{children}
-		</FocusContext.Provider>
-	);
+	return <FocusContext value={focusContextValue}>{children}</FocusContext>;
 };
 
 describe('BlockNavigation', () => {

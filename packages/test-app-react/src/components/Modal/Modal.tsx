@@ -45,14 +45,14 @@ const Modal = ({
 
 	return (
 		<BlockNavigation>
-			<FocusContext.Provider value={focusContextValue}>
+			<FocusContext value={focusContextValue}>
 				<div className={css.wrap}>
 					<div className={css.backdrop} onClick={onClick} />
 					<div className={`${css['inner-wrap']} ${css[size]}`}>
 						<div className={css.content}>{children}</div>
 					</div>
 				</div>
-			</FocusContext.Provider>
+			</FocusContext>
 		</BlockNavigation>
 	);
 };
@@ -79,13 +79,13 @@ export const ModalProvider = ({ children }: PropsWithChildren) => {
 	}, [setIsOpen, setContent]);
 
 	return (
-		<ModalContext.Provider value={{ open, close }}>
+		<ModalContext value={{ open, close }}>
 			{children}
 			{isOpen && (
 				<Modal onClose={close} size={size}>
 					{content}
 				</Modal>
 			)}
-		</ModalContext.Provider>
+		</ModalContext>
 	);
 };

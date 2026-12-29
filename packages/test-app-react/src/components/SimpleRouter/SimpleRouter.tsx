@@ -6,8 +6,8 @@ import {
 	type ReactNode,
 	createContext,
 	isValidElement,
+	use,
 	useCallback,
-	useContext,
 	useEffect,
 	useMemo,
 	useRef,
@@ -94,9 +94,9 @@ export const SimpleRouter = ({ children }: { children?: ReactNode }) => {
 	}, []);
 
 	return (
-		<RouterContext.Provider value={router}>
+		<RouterContext value={router}>
 			<RoutesLocation pathname={pathname}>{children}</RoutesLocation>
-		</RouterContext.Provider>
+		</RouterContext>
 	);
 };
 
@@ -108,19 +108,15 @@ const RoutesLocation = ({
 }: {
 	pathname: string;
 	children?: ReactNode;
-}) => (
-	<LocationContext.Provider value={pathname}>
-		{children}
-	</LocationContext.Provider>
-);
+}) => <LocationContext value={pathname}>{children}</LocationContext>;
 
 export const Routes = ({ children }: { children?: ReactNode }) => {
-	const pathname = useContext(LocationContext);
+	const pathname = use(LocationContext);
 	const matches = matchRoutes(parseRoutes(children), pathname);
 	return (
-		<MatchContext.Provider value={{ matches, depth: 0 }}>
+		<MatchContext value={{ matches, depth: 0 }}>
 			{matches[0]?.routeElement ?? null}
-		</MatchContext.Provider>
+		</MatchContext>
 	);
 };
 
@@ -129,7 +125,7 @@ export const Route = ({ element }: RouteProps) => {
 };
 
 export const Outlet = () => {
-	const match = useContext(MatchContext);
+	const match = use(MatchContext);
 	if (!match) {
 		return null;
 	}
@@ -138,11 +134,11 @@ export const Outlet = () => {
 		return null;
 	}
 	return (
-		<MatchContext.Provider
+		<MatchContext
 			value={{ matches: match.matches, depth: match.depth + 1 }}
 		>
 			{next.routeElement}
-		</MatchContext.Provider>
+		</MatchContext>
 	);
 };
 
@@ -152,14 +148,14 @@ export const useParams = <
 		string | undefined
 	>,
 >(): Params => {
-	const match = useContext(MatchContext);
+	const match = use(MatchContext);
 	const current = match?.matches[match.depth];
 	return (current?.params ?? {}) as Params;
 };
 
 export const useNavigate = () => {
-	const router = useContext(RouterContext);
-	const match = useContext(MatchContext);
+	const router = use(RouterContext);
+	const match = use(MatchContext);
 	const visible = match ? match.matches.slice(0, match.depth + 1) : [];
 	const matchesRef = useRef(visible);
 	matchesRef.current = visible;

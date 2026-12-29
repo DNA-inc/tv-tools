@@ -20,58 +20,59 @@ export const ScrollableText = ({
 }: PropsWithChildren<{ onClose: () => boolean }>) => {
 	const { focusContextValue, useOnUp, useOnDown } = useFocusContainer();
 
-	const wrap = useRef<HTMLDivElement>(null);
-	const text = useRef<HTMLDivElement>(null);
+	const wrapRef = useRef<HTMLDivElement>(null);
+	const textRef = useRef<HTMLDivElement>(null);
 	const [isScrollable, setIsScrollable] = useState(false);
 	const [scroll, setScroll] = useState(0);
-	const availableHeight = useRef(Number.MAX_SAFE_INTEGER);
-	const scrollHeight = useRef(0);
+	const availableHeightRef = useRef(Number.MAX_SAFE_INTEGER);
+	const scrollHeightRef = useRef(0);
 
 	const scrollUp = useCallback(() => {
 		setScroll((currentScroll) =>
 			Math.max(
-				Math.ceil(currentScroll - availableHeight.current * 0.66),
+				Math.ceil(currentScroll - availableHeightRef.current * 0.66),
 				0,
 			),
 		);
 		return true;
-	}, [setScroll, availableHeight.current, scrollHeight.current]);
+	}, [setScroll, availableHeightRef.current, scrollHeightRef.current]);
 
 	const scrollDown = useCallback(() => {
 		setScroll((currentScroll) =>
 			Math.min(
-				Math.ceil(currentScroll + availableHeight.current * 0.66),
-				scrollHeight.current - availableHeight.current,
+				Math.ceil(currentScroll + availableHeightRef.current * 0.66),
+				scrollHeightRef.current - availableHeightRef.current,
 			),
 		);
 		return true;
-	}, [setScroll, availableHeight.current, scrollHeight.current]);
+	}, [setScroll, availableHeightRef.current, scrollHeightRef.current]);
 
 	useOnUp(scrollUp);
 	useOnDown(scrollDown);
 
 	useLayoutEffect(() => {
-		if (wrap.current) {
-			availableHeight.current =
-				wrap.current.getBoundingClientRect().height;
+		if (wrapRef.current) {
+			availableHeightRef.current =
+				wrapRef.current.getBoundingClientRect().height;
 		}
-		if (text.current) {
-			scrollHeight.current = text.current.getBoundingClientRect().height;
+		if (textRef.current) {
+			scrollHeightRef.current =
+				textRef.current.getBoundingClientRect().height;
 		}
-		console.log({ scrollHeight, availableHeight });
-		setIsScrollable(scrollHeight.current > availableHeight.current);
+		console.log({ scrollHeightRef, availableHeightRef });
+		setIsScrollable(scrollHeightRef.current > availableHeightRef.current);
 	}, [children]);
 
 	const scrollerStyle = useMemo(() => {
 		const height = Math.ceil(
-			(availableHeight.current / scrollHeight.current) *
-				availableHeight.current,
+			(availableHeightRef.current / scrollHeightRef.current) *
+				availableHeightRef.current,
 		);
 		return {
 			height,
-			transform: `translateY(${(scroll * (availableHeight.current - height - 40)) / (scrollHeight.current - availableHeight.current)}px)`,
+			transform: `translateY(${(scroll * (availableHeightRef.current - height - 40)) / (scrollHeightRef.current - availableHeightRef.current)}px)`,
 		};
-	}, [scroll, availableHeight.current, scrollHeight.current]);
+	}, [scroll, availableHeightRef.current, scrollHeightRef.current]);
 
 	const upArrowStyle = useMemo(
 		() =>
@@ -85,19 +86,20 @@ export const ScrollableText = ({
 		() =>
 			({
 				visibility:
-					scroll < scrollHeight.current - availableHeight.current
+					scroll <
+					scrollHeightRef.current - availableHeightRef.current
 						? 'visible'
 						: 'hidden',
 			}) as const,
-		[scroll, availableHeight.current, scrollHeight.current],
+		[scroll, availableHeightRef.current, scrollHeightRef.current],
 	);
 
 	return (
-		<FocusContext.Provider value={focusContextValue}>
-			<div className={css.wrap} ref={wrap}>
+		<FocusContext value={focusContextValue}>
+			<div className={css.wrap} ref={wrapRef}>
 				<P
 					className={css.text}
-					ref={text}
+					ref={textRef}
 					style={{ transform: `translateY(-${scroll}px)` }}
 				>
 					{children}
@@ -125,6 +127,6 @@ export const ScrollableText = ({
 					Close
 				</Button>
 			</div>
-		</FocusContext.Provider>
+		</FocusContext>
 	);
 };

@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, use } from 'react';
 import type { DataProvider } from '@salik1992/test-app-data/DataProvider';
 import {
 	type TmdbConfiguration,
@@ -13,4 +13,4 @@ const DataProviderContext =
 	createContext<DataProvider<TmdbConfiguration>>(tmdb);
 
 export type ListDataConfiguration = TmdbConfigurationFilters;
-export const useDataProvider = () => useContext(DataProviderContext);
+export const useDataProvider = () => use(DataProviderContext);

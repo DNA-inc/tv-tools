@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import { useContext } from 'react';
+import { use } from 'react';
 import type { FocusManager } from '@salik1992/tv-tools/focus';
 import { FocusContext } from './context';
 
@@ -8,7 +8,7 @@ export const ExposeFocusManager = ({
 }: {
 	focusManager: RefObject<FocusManager | null>;
 }) => {
-	const context = useContext(FocusContext);
+	const context = use(FocusContext);
 	if (context.focusManager) {
 		focusManager.current = context.focusManager;
 	}

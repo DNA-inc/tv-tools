@@ -6,7 +6,7 @@ import { useDataProvider } from '../data';
 const logger = ns('[useMenuItems]');
 
 export const useMenuItems = () => {
-	const mounted = useRef(true);
+	const mountedRef = useRef(true);
 	const dataProvider = useDataProvider();
 	const [menuItems, setMenuItems] = useState<MenuItem[]>([]);
 
@@ -14,12 +14,12 @@ export const useMenuItems = () => {
 		(async () => {
 			try {
 				const data = await dataProvider.getMenu();
-				if (mounted.current) {
+				if (mountedRef.current) {
 					setMenuItems(data);
 				}
 			} catch (e: unknown) {
 				logger.error(e);
-				if (mounted.current) {
+				if (mountedRef.current) {
 					setMenuItems([]);
 				}
 			}
@@ -28,7 +28,7 @@ export const useMenuItems = () => {
 
 	useEffect(
 		() => () => {
-			mounted.current = false;
+			mountedRef.current = false;
 		},
 		[],
 	);

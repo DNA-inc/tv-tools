@@ -248,7 +248,7 @@ export const Grid = <T, Configuration extends Record<string, unknown>>({
 	}, [grid, onDataIndex]);
 
 	return (
-		<FocusContext.Provider value={focusContextValue}>
+		<FocusContext value={focusContextValue}>
 			<div className="grid" onWheel={onWheel}>
 				<div
 					className="grid-inner-wrap"
@@ -285,6 +285,6 @@ export const Grid = <T, Configuration extends Record<string, unknown>>({
 						/>
 					)}
 			</div>
-		</FocusContext.Provider>
+		</FocusContext>
 	);
 };

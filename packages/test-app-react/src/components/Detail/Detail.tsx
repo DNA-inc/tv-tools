@@ -34,12 +34,12 @@ export const Detail = () => {
 	const { asset, loading, error } = useDetailAsset(assetType, assetId);
 
 	const [scrollPx, setScrollPx] = useState(0);
-	const scrollFunctions = useRef<Record<number, () => void>>({});
+	const scrollFunctionsRef = useRef<Record<number, () => void>>({});
 	const scroll = useCallback((px: number) => {
-		if (!scrollFunctions.current[px]) {
-			scrollFunctions.current[px] = () => setScrollPx(px);
+		if (!scrollFunctionsRef.current[px]) {
+			scrollFunctionsRef.current[px] = () => setScrollPx(px);
 		}
-		return scrollFunctions.current[px];
+		return scrollFunctionsRef.current[px];
 	}, []);
 
 	const navigate = useNavigate();

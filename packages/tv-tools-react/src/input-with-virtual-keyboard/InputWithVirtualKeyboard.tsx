@@ -2,8 +2,8 @@ import {
 	type ComponentProps,
 	type ComponentType,
 	type RefObject,
+	use,
 	useCallback,
-	useContext,
 	useRef,
 } from 'react';
 import { Input } from '../input';
@@ -49,7 +49,7 @@ export const InputWithVirtualKeyboard = ({
 		inputRef: RefObject<HTMLInputElement | null>;
 	}>;
 }) => {
-	const { open, close } = useContext(VirtualKeyboardContainerContext);
+	const { open, close } = use(VirtualKeyboardContainerContext);
 	const inputRef = useRef<HTMLInputElement>(null);
 
 	const onInteractablePress = useCallback(() => {
