@@ -63,6 +63,17 @@ export class FocusManager {
 	protected focusWithinListeners = new Map<string, FocusWithinListener>();
 
 	/**
+	 * Listeners called when focus was inside an id and has moved outside it.
+	 */
+	protected blurListeners = new Map<string, () => void>();
+
+	/**
+	 * Last id reported through {@link handleFocus}.
+	 * Compared with the next id to see which containers focus has left.
+	 */
+	protected handledFocusId: string | null = null;
+
+	/**
 	 * Focus ids that were focused historically.
 	 */
 	protected focusHistory: string[] = [];
@@ -111,6 +122,7 @@ export class FocusManager {
 		this.focusIds.delete(id);
 		this.focusFunctions.delete(id);
 		this.focusWithinListeners.delete(id);
+		this.blurListeners.delete(id);
 		this.eventListeners.delete(id);
 		this.children.delete(id);
 		const parentId = this.getParent(id);
@@ -275,10 +287,27 @@ export class FocusManager {
 	}
 
 	/**
+	 * Sets the listener called when focus was inside `id` and has moved outside.
+	 * Moving between descendants of `id` does not call it.
+	 * @param id - id of the container
+	 * @param listener - function called once focus has left
+	 */
+	public addOnBlur(id: string, listener: () => void) {
+		this.blurListeners.set(id, listener);
+	}
+
+	/**
 	 * Handles focus moving to a view for focusWithinListeners.
+	 * Containers that contained the previous target and do not contain the
+	 * new one are told that focus has left.
 	 * @param targetId - id of the view that was focused
 	 */
 	public handleFocus(targetId: string) {
+		const previousId = this.handledFocusId;
+		this.handledFocusId = targetId;
+		if (previousId !== null && previousId !== targetId) {
+			this.blurOutside(previousId, targetId);
+		}
 		if (this.children.has(targetId)) {
 			const childrenPath = this.getEventChildren(targetId);
 			for (let i = 1; i < childrenPath.length; i++) {
@@ -287,6 +316,20 @@ export class FocusManager {
 					listener(childrenPath[i - 1]);
 				}
 			}
+		}
+	}
+
+	/**
+	 * Notifies containers that contained `previousId` and do not contain
+	 * `targetId`.
+	 */
+	protected blurOutside(previousId: string, targetId: string) {
+		const nextIds = new Set(this.getEventChildren(targetId));
+		for (const id of this.getEventChildren(previousId)) {
+			if (nextIds.has(id)) {
+				continue;
+			}
+			this.blurListeners.get(id)?.();
 		}
 	}
 
