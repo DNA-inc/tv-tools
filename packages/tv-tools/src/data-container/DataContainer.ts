@@ -127,16 +127,35 @@ export abstract class DataContainer<
 	 * @returns true if the move was successful, false otherwise
 	 */
 	public moveTo(index: number) {
+		return this.commitMove(index, { focusChild: true });
+	}
+
+	/**
+	 * Moves the window to `index` and remembers the child that shows it.
+	 * Does not move focus and does not trap it.
+	 */
+	protected moveWithoutFocus(index: number) {
+		return this.commitMove(index, { focusChild: false });
+	}
+
+	private commitMove(index: number, { focusChild }: { focusChild: boolean }) {
 		const newIndex = this.clampDataIndex(index);
-		if (newIndex !== this.dataIndex) {
-			this.renderData = this.move(newIndex);
-			this.events.triggerEvent('renderData', this.renderData);
-			this.dataIndex = newIndex;
-			this.events.triggerEvent('dataIndex', this.dataIndex);
-			this.focusChildOfDataIndex(newIndex);
-			return true;
+		if (newIndex === this.dataIndex) {
+			return false;
 		}
-		return false;
+		this.renderData = this.move(newIndex);
+		this.events.triggerEvent('renderData', this.renderData);
+		this.dataIndex = newIndex;
+		this.events.triggerEvent('dataIndex', this.dataIndex);
+		const element = this.elementForDataIndex(newIndex);
+		if (element) {
+			if (focusChild) {
+				this.focus.focusChild(element.id, { preventScroll: true });
+			} else {
+				this.focus.preferChild(element.id);
+			}
+		}
+		return true;
 	}
 
 	/**
@@ -229,12 +248,16 @@ export abstract class DataContainer<
 	 * @param dataIndexToFocus - index in data that should be focused
 	 */
 	protected focusChildOfDataIndex(dataIndexToFocus: number) {
-		const element = this.getAllElements().find(
-			({ dataIndex }) => dataIndex === dataIndexToFocus,
-		);
+		const element = this.elementForDataIndex(dataIndexToFocus);
 		if (element) {
 			this.focus.focusChild(element.id, { preventScroll: true });
 		}
+	}
+
+	private elementForDataIndex(dataIndexToFocus: number) {
+		return this.getAllElements().find(
+			({ dataIndex }) => dataIndex === dataIndexToFocus,
+		);
 	}
 
 	/**
