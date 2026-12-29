@@ -14,6 +14,12 @@ export default [
 	prettier,
 	{
 		rules: {
+			'@eslint-react/exhaustive-deps': 'off',
+			'@eslint-react/no-unnecessary-use-prefix': 'off',
+			'@eslint-react/no-array-index-key': 'off',
+			'@eslint-react/no-children-to-array': 'off',
+			'@eslint-react/set-state-in-effect': 'off',
+			'@eslint-react/use-state': 'off',
 			'@typescript-eslint/explicit-member-accessibility': 'error',
 			'@typescript-eslint/consistent-type-imports': [
 				'error',

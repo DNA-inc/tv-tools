@@ -34,7 +34,7 @@ export const Overview = ({
 	}, [modal]);
 
 	return (
-		<FocusContext.Provider value={focusContextValue}>
+		<FocusContext value={focusContextValue}>
 			<Interactable
 				className={css.wrap}
 				onPress={onPress}
@@ -43,6 +43,6 @@ export const Overview = ({
 			>
 				<P>{overview}</P>
 			</Interactable>
-		</FocusContext.Provider>
+		</FocusContext>
 	);
 };

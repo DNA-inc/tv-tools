@@ -124,9 +124,7 @@ export const FocusProvider = ({
 			onKeyUpCapture={keyUpCapture}
 			onKeyUp={keyUpBubble}
 		>
-			<FocusContext.Provider value={focusContextValue}>
-				{children}
-			</FocusContext.Provider>
+			<FocusContext value={focusContextValue}>{children}</FocusContext>
 		</div>
 	);
 };

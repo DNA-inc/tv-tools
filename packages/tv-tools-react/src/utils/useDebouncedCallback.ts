@@ -19,11 +19,11 @@ export function useDebouncedCallback<T extends (...args: any) => any>(
 	dependencies: unknown[],
 	{ limitMs = 500 }: { limitMs?: number },
 ): T {
-	const callTimeout = useRef(Number.MIN_SAFE_INTEGER);
+	const callTimeoutRef = useRef(Number.MIN_SAFE_INTEGER);
 
 	const debouncedCallback = useCallback((...args: Parameters<T>): void => {
-		window.clearTimeout(callTimeout.current);
-		callTimeout.current = window.setTimeout(() => {
+		window.clearTimeout(callTimeoutRef.current);
+		callTimeoutRef.current = window.setTimeout(() => {
 			callback(...args);
 		}, limitMs);
 	}, dependencies);

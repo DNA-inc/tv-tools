@@ -1,4 +1,4 @@
-import { useContext } from 'react';
+import { use } from 'react';
 import { ModalContext } from '../components/Modal';
 
-export const useModal = () => useContext(ModalContext);
+export const useModal = () => use(ModalContext);

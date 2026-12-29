@@ -58,9 +58,9 @@ export const VirtualKeyboardProvider = ({
 	);
 
 	return (
-		<VirtualKeyboardContainerContext.Provider value={value}>
+		<VirtualKeyboardContainerContext value={value}>
 			{children}
 			<div {...props}>{keyboard}</div>
-		</VirtualKeyboardContainerContext.Provider>
+		</VirtualKeyboardContainerContext>
 	);
 };

@@ -30,15 +30,15 @@ export function useThrottledCallback<T extends (...args: any) => any>(
 		throttledReturn: ReturnType<T>;
 	},
 ): T {
-	const lastCall = useRef(Number.MIN_SAFE_INTEGER);
+	const lastCallRef = useRef(Number.MIN_SAFE_INTEGER);
 
 	const throttledCallback = useCallback(
 		(...args: Parameters<T>): ReturnType<T> => {
 			const now = Date.now();
-			if (lastCall.current + limitMs > now) {
+			if (lastCallRef.current + limitMs > now) {
 				return throttledReturn;
 			}
-			lastCall.current = now;
+			lastCallRef.current = now;
 			return callback(...args);
 		},
 		dependencies,

@@ -10,14 +10,14 @@ import { useNavigate } from '../SimpleRouter';
 
 export const BackNavigation = ({ children }: PropsWithChildren) => {
 	const [home] = useMenuItems();
-	const initialNavigationDone = useRef(getCurrentPath() !== '');
+	const initialNavigationDoneRef = useRef(getCurrentPath() !== '');
 	const { focusContextValue, useOnBack } = useFocusContainer();
 	const navigate = useNavigate();
 
 	useEffect(() => {
-		if (!initialNavigationDone.current && home) {
+		if (!initialNavigationDoneRef.current && home) {
 			navigate(menuItemToPath(home));
-			initialNavigationDone.current = true;
+			initialNavigationDoneRef.current = true;
 		}
 	}, [home]);
 
@@ -26,9 +26,5 @@ export const BackNavigation = ({ children }: PropsWithChildren) => {
 		return true;
 	}, [navigate, home]);
 
-	return (
-		<FocusContext.Provider value={focusContextValue}>
-			{children}
-		</FocusContext.Provider>
-	);
+	return <FocusContext value={focusContextValue}>{children}</FocusContext>;
 };

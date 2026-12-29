@@ -41,9 +41,5 @@ export const VerticalFocus = ({
 
 	useOnDown((event) => container.moveFocus(1, event.targetId), [container]);
 
-	return (
-		<FocusContext.Provider value={focusContextValue}>
-			{children}
-		</FocusContext.Provider>
-	);
+	return <FocusContext value={focusContextValue}>{children}</FocusContext>;
 };

@@ -6,7 +6,7 @@ import type {
 import { useDataProvider } from '../data';
 
 export const useBrowseData = (id: string) => {
-	const mounted = useRef(true);
+	const mountedRef = useRef(true);
 	const dataProvider = useDataProvider();
 	const [data, setData] = useState<BrowseItem<ConfigurationFilter>[] | null>(
 		null,
@@ -18,15 +18,15 @@ export const useBrowseData = (id: string) => {
 		(async () => {
 			try {
 				const data = await dataProvider.getBrowse(id);
-				if (mounted.current) {
+				if (mountedRef.current) {
 					setData(data);
 				}
 			} catch (e: unknown) {
-				if (mounted.current) {
+				if (mountedRef.current) {
 					setError(e);
 				}
 			} finally {
-				if (mounted.current) {
+				if (mountedRef.current) {
 					setLoading(false);
 				}
 			}

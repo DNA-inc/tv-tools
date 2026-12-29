@@ -199,7 +199,7 @@ export const List = <
 	}, [list, onDataIndex]);
 
 	return (
-		<FocusContext.Provider value={focusContextValue}>
+		<FocusContext value={focusContextValue}>
 			<div className="list" onWheel={onWheel}>
 				<div
 					className="list-inner-wrap"
@@ -221,6 +221,6 @@ export const List = <
 					<div className="mouse-arrow next" onClick={onMouseNext} />
 				)}
 			</div>
-		</FocusContext.Provider>
+		</FocusContext>
 	);
 };

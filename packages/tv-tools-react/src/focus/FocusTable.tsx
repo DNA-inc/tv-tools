@@ -6,8 +6,8 @@ import {
 	type ReactNode,
 	createContext,
 	createElement,
+	use,
 	useCallback,
-	useContext,
 	useEffect,
 	useMemo,
 } from 'react';
@@ -42,8 +42,8 @@ const FocusTd = ({
 	colSpan?: number;
 	rowSpan?: number;
 }>) => {
-	const { addChild, ...originalfocusContextValue } = useContext(FocusContext);
-	const { TdComponent } = useContext(TableContext);
+	const { addChild, ...originalfocusContextValue } = use(FocusContext);
+	const { TdComponent } = use(TableContext);
 
 	// Add more params to the addChild function to support rowSpan and colSpan.
 	// This way it does not need to be handled by the end focus component (Interactable in most cases).
@@ -60,9 +60,9 @@ const FocusTd = ({
 	);
 
 	return (
-		<FocusContext.Provider value={focusContextValue}>
+		<FocusContext value={focusContextValue}>
 			{createElement(TdComponent, props, children)}
-		</FocusContext.Provider>
+		</FocusContext>
 	);
 };
 
@@ -74,7 +74,7 @@ const FocusTd = ({
  * in the props of the parent FocusTable.
  */
 const FocusTr = (props: PropsWithChildren<unknown>) => {
-	const { TrComponent, container } = useContext(TableContext);
+	const { TrComponent, container } = use(TableContext);
 
 	useEffect(() => {
 		// Needs to run every time to maintain children order.
@@ -191,12 +191,12 @@ export const FocusTable = ({
 	);
 
 	return (
-		<TableContext.Provider value={tableContextValue}>
-			<FocusContext.Provider value={focusContextValue}>
+		<TableContext value={tableContextValue}>
+			<FocusContext value={focusContextValue}>
 				<TableComponent {...tableProps}>
 					{children({ FocusTr, FocusTd }, container)}
 				</TableComponent>
-			</FocusContext.Provider>
-		</TableContext.Provider>
+			</FocusContext>
+		</TableContext>
 	);
 };
