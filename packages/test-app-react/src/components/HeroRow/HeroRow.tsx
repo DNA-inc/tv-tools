@@ -33,6 +33,7 @@ export const HeroRow = ({
 			performance: Performance,
 			visibleElements: 5,
 			looping: true,
+			autoAdvanceEveryMs: 5000,
 			config: {
 				navigatableElements: 2,
 				scrolling: {
