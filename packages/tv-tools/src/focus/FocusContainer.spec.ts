@@ -71,3 +71,74 @@ describe('FocusContainer', () => {
 		expect(() => focus.focus('container')).toThrow();
 	});
 });
+
+describe('onBlur', () => {
+	const focus = new FocusManager();
+	const outer = new FocusContainer(focus, 'outer');
+	const inner = new FocusContainer(focus, 'inner');
+	const outerBlur = jest.fn();
+	const innerBlur = jest.fn();
+
+	beforeAll(() => {
+		outer.addOnBlur(outerBlur);
+		inner.addOnBlur(innerBlur);
+		focus.addFocusId('a', jest.fn());
+		focus.addFocusId('b', jest.fn());
+		focus.addFocusId('c', jest.fn());
+		outer.setRenderProgress(RenderProgress.STARTED);
+		outer.addChild(inner.id);
+		outer.addChild('c');
+		outer.setRenderProgress(RenderProgress.FINISHED);
+		inner.setRenderProgress(RenderProgress.STARTED);
+		inner.addChild('a');
+		inner.addChild('b');
+		inner.setRenderProgress(RenderProgress.FINISHED);
+	});
+
+	beforeEach(() => {
+		outerBlur.mockClear();
+		innerBlur.mockClear();
+	});
+
+	it('should signal when focus leaves and not when it moves inside', () => {
+		focus.handleFocus('a');
+		expect(innerBlur).not.toHaveBeenCalled();
+		expect(outerBlur).not.toHaveBeenCalled();
+		focus.handleFocus('b');
+		expect(innerBlur).not.toHaveBeenCalled();
+		expect(outerBlur).not.toHaveBeenCalled();
+		focus.handleFocus('c');
+		expect(innerBlur).toHaveBeenCalledTimes(1);
+		expect(outerBlur).not.toHaveBeenCalled();
+		focus.handleFocus('a');
+		expect(innerBlur).toHaveBeenCalledTimes(1);
+		expect(outerBlur).not.toHaveBeenCalled();
+		focus.handleFocus('elsewhere');
+		expect(innerBlur).toHaveBeenCalledTimes(2);
+		expect(outerBlur).toHaveBeenCalledTimes(1);
+	});
+
+	it('should stop signalling after the listener is removed', () => {
+		const blur = jest.fn();
+		outer.addOnBlur(blur);
+		focus.handleFocus('a');
+		outer.removeOnBlur(blur);
+		focus.handleFocus('elsewhere');
+		expect(blur).not.toHaveBeenCalled();
+	});
+
+	it('should stop signalling after the container is destroyed', () => {
+		const loneFocus = new FocusManager();
+		const container = new FocusContainer(loneFocus, 'lone');
+		const blur = jest.fn();
+		loneFocus.addFocusId('child', jest.fn());
+		container.addOnBlur(blur);
+		container.setRenderProgress(RenderProgress.STARTED);
+		container.addChild('child');
+		container.setRenderProgress(RenderProgress.FINISHED);
+		loneFocus.handleFocus('child');
+		container.destroy();
+		loneFocus.handleFocus('elsewhere');
+		expect(blur).not.toHaveBeenCalled();
+	});
+});

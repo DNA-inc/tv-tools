@@ -32,7 +32,15 @@ export interface RenderData<T> extends RenderDataBase {
 /**
  * List implementation interface.
  */
-export type ListBehavior<T> = DataContainerBehavior<T, RenderData<T>>;
+export interface ListBehavior<T> extends DataContainerBehavior<
+	T,
+	RenderData<T>
+> {
+	/**
+	 * Stops timers owned by the list.
+	 */
+	destroy(): void;
+}
 
 /**
  * How many elements a list renders.
@@ -64,6 +72,20 @@ export interface ListSetup<
 	 * An empty list does not loop.
 	 */
 	looping?: boolean;
+	/**
+	 * When set to a positive number, the list moves forward every this many
+	 * milliseconds. The wait starts with the list, including while it is
+	 * blurred. A successful automatic move, and a user move that lands
+	 * further forward, both restart the wait. A user move that lands
+	 * further back pauses the list until a forward user move or until focus
+	 * leaves the list. After focus leaves, the next move waits one full
+	 * interval. `updateData` leaves the pause and the wait as they are.
+	 * `0`, a negative number, and leaving it unset keep the list still.
+	 * At the last item the list waits until `updateData` adds more.
+	 * Looping lists keep moving. While the list is blurred it does not
+	 * take focus.
+	 */
+	autoAdvanceEveryMs?: number;
 }
 
 /**

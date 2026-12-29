@@ -38,6 +38,11 @@ export class FocusContainer {
 	protected lastFocusOptions: FocusOptions | undefined = undefined;
 
 	/**
+	 * Listeners notified when focus was inside this container and is no longer.
+	 */
+	private readonly blurListeners = new Set<() => void>();
+
+	/**
 	 * ID of the container.
 	 */
 	public readonly id: string;
@@ -52,6 +57,35 @@ export class FocusContainer {
 			this.id,
 			this.onFocusWithin.bind(this),
 		);
+		this.focusManager.addOnBlur(this.id, () => {
+			this.onBlur();
+		});
+	}
+
+	/**
+	 * Whether `id` is this container or a descendant in the focus tree.
+	 */
+	public contains(id: string) {
+		return this.focusManager.getEventChildren(id).includes(this.id);
+	}
+
+	/**
+	 * Listens for focus leaving this container.
+	 * The listener runs when focus was inside and is no longer, including
+	 * when it was on the container itself. Moving between its children does
+	 * not run the listener.
+	 * @param listener - function called once focus has left
+	 */
+	public addOnBlur(listener: () => void) {
+		this.blurListeners.add(listener);
+	}
+
+	/**
+	 * Stops a listener added with {@link addOnBlur}.
+	 * @param listener - listener to remove
+	 */
+	public removeOnBlur(listener: () => void) {
+		this.blurListeners.delete(listener);
 	}
 
 	/**
@@ -192,6 +226,15 @@ export class FocusContainer {
 	protected onFocusWithin(id: string) {
 		if (this.focusChildren.includes(id)) {
 			this.lastFocusedId = id;
+		}
+	}
+
+	/**
+	 * Focus was inside this container and is no longer.
+	 */
+	protected onBlur() {
+		for (const listener of [...this.blurListeners]) {
+			listener();
 		}
 	}
 }

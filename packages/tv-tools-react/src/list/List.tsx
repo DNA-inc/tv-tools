@@ -87,6 +87,14 @@ export const List = <
 		[Implementation, container],
 	);
 
+	// Stop the auto-advance timer when the list leaves the tree.
+	useEffect(
+		() => () => {
+			list.destroy();
+		},
+		[list],
+	);
+
 	// Render data from the list
 	const [renderData, setRenderData] = useState(list.getRenderData());
 

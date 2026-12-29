@@ -986,3 +986,98 @@ describe('BasicList', () => {
 		});
 	});
 });
+
+describe('BasicList autoAdvanceEveryMs', () => {
+	class ExposedList extends BasicList<string> {
+		public currentIndex() {
+			return this.dataIndex;
+		}
+	}
+
+	const data = Array.from({ length: 15 }, (_, i) => i.toString());
+	const config = {
+		navigatableElements: 5,
+		scrolling: {
+			first: 100,
+			other: 200,
+		},
+	};
+
+	beforeEach(() => {
+		jest.useFakeTimers();
+	});
+
+	afterEach(() => {
+		jest.useRealTimers();
+	});
+
+	const create = (
+		options: {
+			autoAdvanceEveryMs?: number;
+			looping?: boolean;
+			initialIndex?: number;
+		} = {},
+	) => {
+		const focus = new FocusManager();
+		const container = new FocusContainer(focus, 'carousel');
+		const list = new ExposedList(
+			container,
+			{
+				id: 'carousel',
+				performance: Performance.BASIC,
+				visibleElements: 7,
+				...options,
+				config,
+			},
+			data,
+		);
+		return { focus, container, list };
+	};
+
+	it('should move the window forward without taking focus', () => {
+		const { focus, container, list } = create({ autoAdvanceEveryMs: 1000 });
+		const focusSpy = jest.spyOn(container, 'focusChild');
+		jest.advanceTimersByTime(1000);
+		expect(list.currentIndex()).toBe(1);
+		expect(focusSpy).not.toHaveBeenCalled();
+		expect(focus.focusTrappedInContainer).toBeUndefined();
+		expect(
+			list.getRenderData().elements.map(({ dataIndex }) => dataIndex),
+		).toEqual([0, 1, 2, 3, 4, 5, 6]);
+		list.destroy();
+	});
+
+	it('should keep looping past the last item', () => {
+		const { list } = create({
+			autoAdvanceEveryMs: 1000,
+			looping: true,
+		});
+		list.moveTo(14);
+		jest.advanceTimersByTime(1000);
+		expect(list.currentIndex()).toBe(15);
+		expect(
+			list.getRenderData().elements.find((element) => {
+				return element.dataIndex === 15;
+			})?.item,
+		).toBe('0');
+		list.destroy();
+	});
+
+	it('should continue from initialIndex', () => {
+		const { list } = create({
+			autoAdvanceEveryMs: 1000,
+			initialIndex: 2,
+		});
+		expect(list.currentIndex()).toBe(2);
+		jest.advanceTimersByTime(1000);
+		expect(list.currentIndex()).toBe(3);
+		list.destroy();
+	});
+
+	it('should stop when destroyed', () => {
+		const { list } = create({ autoAdvanceEveryMs: 1000 });
+		list.destroy();
+		jest.advanceTimersByTime(5000);
+		expect(list.currentIndex()).toBe(0);
+	});
+});

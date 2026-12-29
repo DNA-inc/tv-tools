@@ -8,9 +8,11 @@ export interface Runtime {
 	 */
 	isRtl(): boolean;
 	/**
-	 * Run a task after the current call stack clears.
+	 * Run a task after the current call stack clears, or after `delayMs`.
+	 * `delayMs` defaults to 0.
+	 * The returned function cancels the task if it has not run.
 	 */
-	schedule(task: () => void): void;
+	schedule(task: () => void, delayMs?: number): () => void;
 	/**
 	 * Id of the platform's active focus target, or null when there is none.
 	 */
@@ -18,19 +20,35 @@ export interface Runtime {
 }
 
 /**
- * TypeScript ships `queueMicrotask` in the DOM lib only.
- * It is a language API on Node and in browsers.
+ * TypeScript ships `queueMicrotask` and `setTimeout` in the DOM lib only.
+ * Both are language APIs on Node and in browsers.
  */
 declare function queueMicrotask(callback: () => void): void;
+declare function setTimeout(callback: () => void, delayMs: number): number;
+declare function clearTimeout(handle: number): void;
 
 /**
  * Runtime used until {@link configureRuntime} installs a platform.
- * `schedule` uses `queueMicrotask`.
+ * `schedule` uses `queueMicrotask` when the delay is 0, and a timer otherwise.
  */
 export const fallbackRuntime: Runtime = {
 	isRtl: () => false,
-	schedule: (task) => {
-		queueMicrotask(task);
+	schedule: (task, delayMs = 0) => {
+		if (delayMs > 0) {
+			const handle = setTimeout(task, delayMs);
+			return () => {
+				clearTimeout(handle);
+			};
+		}
+		let cancelled = false;
+		queueMicrotask(() => {
+			if (!cancelled) {
+				task();
+			}
+		});
+		return () => {
+			cancelled = true;
+		};
 	},
 	activeFocusId: () => null,
 };
@@ -61,10 +79,13 @@ export function isRtl(): boolean {
 
 /**
  * Schedule a task on the active runtime.
- * @param task - function to run after the current call stack clears
+ * @param task - function to run
+ * @param delayMs - milliseconds to wait before running. Defaults to 0,
+ * which runs after the current call stack clears.
+ * @returns a function that cancels the task if it has not run
  */
-export function schedule(task: () => void): void {
-	runtime.schedule(task);
+export function schedule(task: () => void, delayMs = 0): () => void {
+	return runtime.schedule(task, delayMs);
 }
 
 /**
