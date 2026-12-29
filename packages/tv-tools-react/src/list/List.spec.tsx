@@ -1,9 +1,11 @@
-import { type PropsWithChildren, createRef } from 'react';
+import { type FocusEvent, type PropsWithChildren, createRef } from 'react';
 import { act, render } from '@testing-library/react';
 import { LEFT, RIGHT } from '@salik1992/tv-tools/control';
 import type { FocusManager } from '@salik1992/tv-tools/focus';
 import { toKeyboardEvent } from '@salik1992/tv-tools/html5';
 import { BasicList } from '@salik1992/tv-tools/list/BasicList';
+import { FirstToEndList } from '@salik1992/tv-tools/list/FirstToEndList';
+import { FixedList } from '@salik1992/tv-tools/list/FixedList';
 import { Performance } from '@salik1992/tv-tools/utils/Performance';
 import { FocusProvider, Interactable } from '../focus';
 import { ExposeFocusManager, assertFocusManager } from '../focus/mocks';
@@ -175,5 +177,77 @@ describe('List', () => {
 		});
 
 		unmount();
+	});
+
+	it('renders the FirstToEndList and FixedList windows', () => {
+		const renderItem = ({
+			id,
+			dataIndex,
+			onFocus,
+			offset,
+		}: {
+			id: string;
+			dataIndex: number;
+			onFocus: (event: FocusEvent) => void;
+			offset: number;
+		}) => (
+			<Interactable
+				id={id}
+				key={id}
+				data-data-index={dataIndex}
+				data-offset={offset}
+				onFocus={onFocus}
+				onPress={jest.fn()}
+			/>
+		);
+		const indicesOf = (container: HTMLElement) =>
+			[...container.querySelectorAll('[data-data-index]')].map(
+				(element) => element.getAttribute('data-data-index'),
+			);
+		const data = Array.from({ length: 15 }, (_, i) => i.toString());
+
+		const firstToEnd = render(
+			<List
+				id="first-to-end"
+				Implementation={FirstToEndList}
+				configuration={{
+					performance: Performance.BASIC,
+					visibleElements: 6,
+					config: {
+						navigatableElements: 4,
+						scroll: 200,
+					},
+				}}
+				data={data}
+				renderItem={renderItem}
+			/>,
+			{ wrapper: Wrapper },
+		);
+		expect(indicesOf(firstToEnd.container)).toEqual([
+			'-1',
+			'0',
+			'1',
+			'2',
+			'3',
+			'4',
+		]);
+		firstToEnd.unmount();
+
+		const fixed = render(
+			<List
+				id="fixed"
+				Implementation={FixedList}
+				configuration={{
+					performance: Performance.BASIC,
+					visibleElements: { before: 2, after: 2 },
+					config: { scroll: 200 },
+				}}
+				data={data}
+				renderItem={renderItem}
+			/>,
+			{ wrapper: Wrapper },
+		);
+		expect(indicesOf(fixed.container)).toEqual(['-2', '-1', '0', '1', '2']);
+		fixed.unmount();
 	});
 });
