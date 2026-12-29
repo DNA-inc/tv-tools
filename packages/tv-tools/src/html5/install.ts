@@ -7,8 +7,11 @@ import { configureRuntime } from '../platform';
 export function installHtmlRuntime(): void {
 	configureRuntime({
 		isRtl: () => document.documentElement.dir === 'rtl',
-		schedule: (task) => {
-			setTimeout(task, 0);
+		schedule: (task, delayMs = 0) => {
+			const handle = setTimeout(task, delayMs);
+			return () => {
+				clearTimeout(handle);
+			};
 		},
 		activeFocusId: () => {
 			const active = document.activeElement;

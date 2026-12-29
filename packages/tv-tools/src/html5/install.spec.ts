@@ -55,4 +55,25 @@ describe('installHtmlRuntime', () => {
 		expect(task).toHaveBeenCalledTimes(1);
 		jest.useRealTimers();
 	});
+
+	it('should wait delayMs and allow cancel', () => {
+		jest.useFakeTimers();
+		try {
+			installHtmlRuntime();
+			const task = jest.fn();
+			schedule(task, 25);
+			jest.advanceTimersByTime(24);
+			expect(task).not.toHaveBeenCalled();
+			jest.advanceTimersByTime(1);
+			expect(task).toHaveBeenCalledTimes(1);
+
+			const skipped = jest.fn();
+			const cancel = schedule(skipped, 25);
+			cancel();
+			jest.advanceTimersByTime(25);
+			expect(skipped).not.toHaveBeenCalled();
+		} finally {
+			jest.useRealTimers();
+		}
+	});
 });
