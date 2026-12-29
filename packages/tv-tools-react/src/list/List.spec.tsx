@@ -289,4 +289,50 @@ describe('List', () => {
 		).toBe('transform: translateX(100px);');
 		unmount();
 	});
+
+	it('should stop automatic movement when unmounted', () => {
+		const indexes: number[] = [];
+		const { unmount } = render(
+			<List
+				id="list"
+				Implementation={BasicList}
+				configuration={{
+					performance: Performance.BASIC,
+					visibleElements: 5,
+					autoAdvanceEveryMs: 1000,
+					config: {
+						navigatableElements: 3,
+						scrolling: {
+							first: 50,
+							other: 100,
+						},
+					},
+				}}
+				data={['0', '1', '2', '3', '4']}
+				renderItem={({ id, dataIndex, onFocus, offset }) => (
+					<Interactable
+						id={id}
+						key={id}
+						data-data-index={dataIndex}
+						data-offset={offset}
+						onFocus={onFocus}
+						onPress={jest.fn()}
+					/>
+				)}
+				onDataIndex={(index) => {
+					indexes.push(index);
+				}}
+			/>,
+			{ wrapper: Wrapper },
+		);
+		act(() => {
+			jest.advanceTimersByTime(1000);
+		});
+		expect(indexes).toEqual([1]);
+		unmount();
+		act(() => {
+			jest.advanceTimersByTime(5000);
+		});
+		expect(indexes).toEqual([1]);
+	});
 });
