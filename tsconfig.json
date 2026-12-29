@@ -1,6 +1,14 @@
 {
 	"compilerOptions": {
-		"plugins": [{ "name": "typescript-plugin-css-modules" }],
+		"plugins": [
+			{
+				"name": "typescript-plugin-css-modules",
+				"options": {
+					"customRenderer": "./packages/test-app-react/css-modules-renderer.cjs",
+					"customTemplate": "./packages/test-app-react/css-modules-template.cjs"
+				}
+			}
+		],
 		"target": "ES2016",
 		"jsx": "react-jsx",
 		"lib": ["ES2020", "DOM", "DOM.Iterable"],

@@ -4,6 +4,15 @@
 		"declaration": false,
 		"isolatedModules": true,
 		"lib": ["ES2022", "DOM", "DOM.Iterable"],
+		"plugins": [
+			{
+				"name": "typescript-plugin-css-modules",
+				"options": {
+					"customRenderer": "./css-modules-renderer.cjs",
+					"customTemplate": "./css-modules-template.cjs"
+				}
+			}
+		],
 		"rootDir": ".",
 		"types": ["node"]
 	},
