@@ -31,7 +31,8 @@ export interface RenderDataElementBase<T> {
 
 export interface RenderDataBase {
 	/**
-	 * The offset of the container to create the effect of scrolling in pixels.
+	 * Pixels to translate the strip by.
+	 * Negative when the content has scrolled forward.
 	 */
 	baseOffset: number;
 	/**

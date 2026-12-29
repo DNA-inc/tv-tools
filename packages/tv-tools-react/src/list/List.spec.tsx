@@ -250,4 +250,43 @@ describe('List', () => {
 		expect(indicesOf(fixed.container)).toEqual(['-2', '-1', '0', '1', '2']);
 		fixed.unmount();
 	});
+
+	it('scrolls the strip when the base offset is negative', () => {
+		const { container, rerender, unmount } = render(null, {
+			wrapper: Wrapper,
+		});
+		rerender(
+			<List
+				id="loop"
+				Implementation={BasicList}
+				configuration={{
+					performance: Performance.ANIMATED,
+					visibleElements: 7,
+					looping: true,
+					config: {
+						navigatableElements: 5,
+						scrolling: {
+							first: 100,
+							other: 200,
+						},
+					},
+				}}
+				data={Array.from({ length: 15 }, (_, i) => i.toString())}
+				renderItem={({ id, dataIndex, onFocus, offset }) => (
+					<Interactable
+						id={id}
+						key={id}
+						data-data-index={dataIndex}
+						data-offset={offset}
+						onFocus={onFocus}
+						onPress={jest.fn()}
+					/>
+				)}
+			/>,
+		);
+		expect(
+			container.querySelector('.list-inner-wrap')?.getAttribute('style'),
+		).toBe('transform: translateX(100px);');
+		unmount();
+	});
 });

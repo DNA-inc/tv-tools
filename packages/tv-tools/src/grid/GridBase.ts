@@ -20,7 +20,7 @@ export abstract class GridBase<
 		return {
 			baseOffset: 0,
 			previousArrow: false,
-			nextArrow: this.data.length > 0,
+			nextArrow: this.dataLength() > 0,
 			groups: (() => {
 				const groups = [];
 				for (let i = 0; i < this.c.visibleGroups; i++) {
@@ -37,7 +37,7 @@ export abstract class GridBase<
 								elements.push({
 									id,
 									dataIndex,
-									item: this.data[dataIndex],
+									item: this.dataAt(dataIndex),
 									offset: 0,
 									onFocus: this.getOnFocusForElement(id),
 								});

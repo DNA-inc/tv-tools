@@ -1,3 +1,4 @@
+import { nonNegativeMod } from '../utils/nonNegativeMod';
 import { ListBase } from './ListBase';
 import type { RenderData } from './types';
 
@@ -12,6 +13,8 @@ type MoveParams = {
 	firstScroll: number;
 	scroll: number;
 	navigatableCount: number;
+	looping: boolean;
+	startIndex: number;
 };
 
 /**
@@ -31,6 +34,7 @@ function baseForward({
 	dataOffset,
 	firstScroll,
 	navigatableCount,
+	looping,
 }: MoveParams): MoveResult {
 	const newDataOffset =
 		// Are we at the edge of movement?
@@ -41,9 +45,11 @@ function baseForward({
 				dataOffset;
 	return {
 		listOffset:
-			// If data offset is greater than 0 we always want to scroll
-			// or when newIndex is greater than navigatable elements count.
-			dataOffset > 0 || newIndex >= navigatableCount - 1
+			// A looping list is already scrolled, including at index 0.
+			// Forward cannot reach the start index, so the first scroll stays.
+			// Otherwise scroll once data has moved, or when the focus reaches
+			// the last navigatable slot.
+			looping || dataOffset > 0 || newIndex >= navigatableCount - 1
 				? // Without animation we only the first scroll and then rotate data
 					firstScroll
 				: 0,
@@ -59,6 +65,8 @@ function baseBackward({
 	dataOffset,
 	firstScroll,
 	listOffset,
+	looping,
+	startIndex,
 }: MoveParams): MoveResult {
 	const newDataOffset =
 		// Are we at the edge of movement?
@@ -68,10 +76,17 @@ function baseBackward({
 			: // Otherwise we do not move data, only change focused element
 				dataOffset;
 	return {
-		// We remove the scroll when we return to 1 or we keep it at 0 if
-		// it is 0 (e.g. partial scroll down the list not scrolling and returning)
-		listOffset: newIndex === 0 || listOffset === 0 ? 0 : firstScroll,
-		dataOffset: Math.max(newDataOffset, 0),
+		// Looping clears the scroll only at the bottom of the integer range.
+		// Otherwise we remove the scroll when we return to the start, or we
+		// keep it at 0 if it is 0 (a partial scroll that returns).
+		listOffset: looping
+			? newIndex === startIndex
+				? 0
+				: firstScroll
+			: newIndex === 0 || listOffset === 0
+				? 0
+				: firstScroll,
+		dataOffset: looping ? newDataOffset : Math.max(newDataOffset, 0),
 	};
 }
 
@@ -116,6 +131,29 @@ export class BasicList<T> extends ListBase<
 		};
 	}
 > {
+	protected override initializeRenderData(): RenderData<T> {
+		if (!this.isLooping()) {
+			return super.initializeRenderData();
+		}
+		// Index 0 is already scrolled by one look-behind slot. Focus sits on
+		// slot 1 and scrolling.first is applied. The forward pin is wider
+		// than that slot, so seeding it would park item 0 at the end.
+		const dataOffset = -1;
+		const { first, other } = this.c.config.scrolling;
+		const renderData = this.renderWindow(
+			0,
+			dataOffset,
+			this.isAnimated() ? first + dataOffset * other : first,
+		);
+		const initial = renderData.elements.find(
+			(element) => element.dataIndex === this.dataIndex,
+		);
+		if (initial) {
+			this.focus.preferChild(initial.id);
+		}
+		return renderData;
+	}
+
 	/**
 	 * Calculates the new render data for the new data index.
 	 */
@@ -132,38 +170,57 @@ export class BasicList<T> extends ListBase<
 			firstScroll: this.c.config.scrolling.first,
 			scroll: this.c.config.scrolling.other,
 			navigatableCount: this.c.config.navigatableElements,
+			looping: this.isLooping(),
+			startIndex: this.dataStart(),
 		});
+		return this.renderWindow(
+			newIndex,
+			moveResult.dataOffset,
+			moveResult.listOffset,
+		);
+	}
+
+	/**
+	 * Places data into the mounted slots for one window.
+	 */
+	private renderWindow(
+		newIndex: number,
+		dataOffset: number,
+		listOffset: number,
+	): RenderData<T> {
 		const isAnimated = this.isAnimated();
-		const { length } = this.renderData.elements;
+		const length = this.visibleElementCount();
 		// Base page is the smallest page of data, the page means rotating
 		// the elements to the next data.
-		const basePage = Math.floor(moveResult.dataOffset / length);
+		const basePage = Math.floor(dataOffset / length);
 		// How many elements at the start will be one page higher then
-		// the rest
-		const newPageUpTo = (moveResult.dataOffset % length) - 1;
+		// the rest. The remainder is non-negative so a negative offset
+		// recycles onto the same items as basic mode.
+		const newPageUpTo = nonNegativeMod(dataOffset, length) - 1;
+		const elements = [];
+		for (let i = 0; i < length; i++) {
+			// Page for the element for animated
+			const page = newPageUpTo >= i ? basePage + 1 : basePage;
+			// DataIndex for basic behavior
+			const dataIndex = isAnimated ? page * length + i : i + dataOffset;
+			const id = `${this.c.id}-${i}`;
+			elements.push({
+				id,
+				item: this.dataAt(dataIndex),
+				dataIndex,
+				offset: isAnimated
+					? page *
+						(this.c.visibleElements * this.c.config.scrolling.other)
+					: 0,
+				onFocus: this.getOnFocusForElement(id),
+			});
+		}
 		return {
-			elements: this.renderData.elements.map((element, i) => {
-				// Page for the element for animated
-				const page = newPageUpTo >= i ? basePage + 1 : basePage;
-				// DataIndex for basic behavior
-				const dataIndex = isAnimated
-					? page * length + i
-					: i + moveResult.dataOffset;
-				return {
-					id: element.id,
-					item: this.data[dataIndex],
-					dataIndex,
-					offset: isAnimated
-						? page *
-							(this.c.visibleElements *
-								this.c.config.scrolling.other)
-						: 0,
-					onFocus: this.getOnFocusForElement(element.id),
-				};
-			}),
-			baseOffset: moveResult.listOffset,
-			previousArrow: newIndex > 0,
-			nextArrow: newIndex < this.data.length - 1,
+			elements,
+			// The strip moves opposite the content scroll.
+			baseOffset: -listOffset,
+			previousArrow: newIndex > this.dataStart(),
+			nextArrow: newIndex < this.dataLength() - 1,
 		};
 	}
 

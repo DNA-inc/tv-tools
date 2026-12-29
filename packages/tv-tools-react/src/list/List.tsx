@@ -196,7 +196,7 @@ export const List = <
 				<div
 					className="list-inner-wrap"
 					style={{
-						transform: `translate${orientation === 'horizontal' ? 'X' : 'Y'}(-${renderData.baseOffset}px)`,
+						transform: `translate${orientation === 'horizontal' ? 'X' : 'Y'}(${renderData.baseOffset}px)`,
 					}}
 				>
 					{renderData.elements.map((element) =>
