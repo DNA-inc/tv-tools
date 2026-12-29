@@ -35,16 +35,29 @@ export interface RenderData<T> extends RenderDataBase {
 export type ListBehavior<T> = DataContainerBehavior<T, RenderData<T>>;
 
 /**
+ * How many elements a list renders.
+ * A number is the length of the render window.
+ * `{ before, after }` is the number of slots on each side of the focused one.
+ */
+export type ListVisibleElements =
+	| number
+	| {
+			before: number;
+			after: number;
+	  };
+
+/**
  * Configuration of lists that is needed for calculations.
  */
 export interface ListSetup<
 	T,
 	ListConfiguration extends Record<string, unknown>,
+	VisibleElements extends ListVisibleElements = number,
 > extends DataContainerSetup<T, ListConfiguration> {
 	/**
 	 * The maximum amount of elements that are being rendered at once.
 	 */
-	visibleElements: number;
+	visibleElements: VisibleElements;
 }
 
 /**
@@ -52,8 +65,6 @@ export interface ListSetup<
  */
 export type ListImplementation<
 	T,
-	Configuration extends ListSetup<T, Record<string, unknown>> = ListSetup<
-		T,
-		Record<string, unknown>
-	>,
+	Configuration extends DataContainerSetup<T, Record<string, unknown>> =
+		ListSetup<T, Record<string, unknown>>,
 > = DataContainerImplementation<T, Configuration, ListBehavior<T>>;

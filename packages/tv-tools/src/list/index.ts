@@ -3,6 +3,7 @@ export type {
 	RenderData,
 	ListBehavior,
 	ListSetup,
+	ListVisibleElements,
 	ListImplementation,
 } from './types';
 export { ListBase } from './ListBase';

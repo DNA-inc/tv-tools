@@ -11,6 +11,7 @@ import type { ControlEvent, ControlListener } from '@salik1992/tv-tools/focus';
 import type {
 	ListImplementation,
 	ListSetup,
+	ListVisibleElements,
 	RenderData,
 	RenderDataElement,
 } from '@salik1992/tv-tools/list';
@@ -23,7 +24,11 @@ const ignoreKey: ControlListener = () => false;
 /**
  * List component.
  */
-export const List = <T, Configuration extends Record<string, unknown>>({
+export const List = <
+	T,
+	Configuration extends Record<string, unknown>,
+	VisibleElements extends ListVisibleElements = number,
+>({
 	id,
 	Implementation,
 	configuration,
@@ -38,9 +43,12 @@ export const List = <T, Configuration extends Record<string, unknown>>({
 	/* The optional ID to use for focus and the list. */
 	id?: string;
 	/* The behavior of the list. */
-	Implementation: ListImplementation<T, ListSetup<T, Configuration>>;
+	Implementation: ListImplementation<
+		T,
+		ListSetup<T, Configuration, VisibleElements>
+	>;
 	/* The configuration of the list. */
-	configuration: Omit<ListSetup<T, Configuration>, 'id'>;
+	configuration: Omit<ListSetup<T, Configuration, VisibleElements>, 'id'>;
 	/* The function that renders each element. */
 	renderItem: (element: WithDomFocus<RenderDataElement<T>>) => ReactNode;
 	/* The data to render in the list. */

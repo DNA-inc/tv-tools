@@ -55,6 +55,17 @@ export class FocusContainer {
 	}
 
 	/**
+	 * Remembers which child `focus` should pick.
+	 * Does not move focus. Lists call this when the focused item is not the
+	 * first child, so an empty leading slot is not focused in its place.
+	 *
+	 * @param id - id of the child
+	 */
+	public preferChild(id: string) {
+		this.lastFocusedId = id;
+	}
+
+	/**
 	 * Focus function for the container.
 	 * - If last focused id still exists among children, it will be focused.
 	 * - Otherwise the first child is focused.
